@@ -111,8 +111,11 @@
   function saveNow() {
     if (!current) return { ok: true };
     if (conflictElsewhere) { setStatus("error"); return { ok: false, error: "conflictElsewhere" }; }
+    // Stamp only takes effect if the save succeeds, so other-tab checks compare against the stored copy.
+    var prevStamp = current.updatedAt;
     current.updatedAt = new Date().toISOString();
     var res = store.save(current);
+    if (!res.ok) current.updatedAt = prevStamp;
     if (res.ok) {
       persisted = true;
       store.setCurrentId(current.id);
@@ -709,9 +712,9 @@
     } else if (btn.getAttribute("data-action") === "delete") {
       confirmDialog(t("confirm.deleteAssessment", { title: displayTitle(a) })).then(function (yes) {
         if (!yes) { btn.focus(); return; }
-        if (id === current.id) autosave.cancel();
         var res = store.remove(id);
         if (!res.ok) { toast(storageMessage(res), "error"); return; }
+        if (id === current.id) autosave.cancel(); // only drop pending edits once the delete succeeded
         if (id === current.id) {
           var rest = store.list();
           switchTo(rest.length ? rest[0] : Store.emptyAssessment()); // deliberate delete: no save guard

@@ -113,7 +113,7 @@ var HIRARC_HAZARDS = (function () {
       effect: t("Worker falls from the roof or edge. Serious injury or death.", "Pekerja jatuh dari bumbung atau tepi. Kecederaan serius atau kematian."),
       existingControls: t("Full body harness with lifeline\nToolbox talk before start\nSupervision at the work area", "Abah-abah badan penuh dengan tali hayat\nTaklimat keselamatan (toolbox talk) sebelum mula\nPenyeliaan di kawasan kerja"),
       recommended: {
-        elimination: t("Do the work at ground level (prefabricate) where practicable", "Lakukan kerja di aras tanah (prafabrikasi) jika praktik"),
+        elimination: t("Do the work at ground level (prefabricate) where practicable", "Lakukan kerja di aras tanah (prafabrikasi) jika praktikal"),
         substitution: t("Use a MEWP or scaffold platform instead of working directly on the roof or from a ladder", "Guna platform kerja bergerak (MEWP) atau platform perancah menggantikan kerja terus di bumbung atau dari tangga"),
         engineering: t("Edge protection or a rated lifeline with 100% tie-off\nRoof ladder or crawling board on slopes and wet sheets\nBarricade the drop zone below", "Perlindungan tepi atau tali hayat bertaraf dengan pengikatan 100%\nTangga bumbung atau papan merangkak pada cerun dan kepingan basah\nBarikad zon jatuhan di bawah"),
         administrative: t("Work at height permit\nRescue plan, including fast recovery of a suspended worker\nStop work in rain, strong wind or lightning\nTrained, competent workers", "Permit kerja di tempat tinggi\nPelan menyelamat, termasuk menurunkan pekerja yang tergantung dengan segera\nHentikan kerja semasa hujan, angin kuat atau kilat\nPekerja terlatih dan kompeten"),
@@ -149,7 +149,7 @@ var HIRARC_HAZARDS = (function () {
       recommended: {
         elimination: t("Work from below or from a MEWP so nobody walks on the roof", "Bekerja dari bawah atau dari MEWP supaya tiada orang berjalan di atas bumbung"),
         substitution: t("", ""),
-        engineering: t("Walkway along the structural line\nNet under the roof where practicable\nCover or guard every skylight and opening\nLifeline with full tie-off", "Laluan berjalan mengikut garisan struktur\nJaring di bawah bumbung jika praktik\nTutup atau pagar setiap tingkap bumbung dan bukaan\nTali hayat dengan pengikatan penuh"),
+        engineering: t("Walkway along the structural line\nNet under the roof where practicable\nCover or guard every skylight and opening\nLifeline with full tie-off", "Laluan berjalan mengikut garisan struktur\nJaring di bawah bumbung jika praktikal\nTutup atau pagar setiap tingkap bumbung dan bukaan\nTali hayat dengan pengikatan penuh"),
         administrative: t("Do not walk directly on sheets\nRescue plan\nPermit to work", "Jangan berjalan terus di atas kepingan\nPelan menyelamat\nPermit kerja"),
         ppe: t("Harness with full tie-off, helmet, safety shoes, gloves", "Abah-abah dengan pengikatan penuh, topi keledar, kasut keselamatan, sarung tangan")
       },
@@ -166,10 +166,10 @@ var HIRARC_HAZARDS = (function () {
       effect: t("Load drops or strikes a worker. Crush injury or death.", "Beban jatuh atau menghentam pekerja. Kecederaan himpitan atau kematian."),
       existingControls: t("Competent operator, signalman and rigger\nCertified lifting gear\nToolbox talk", "Pengendali, pemberi isyarat dan penali yang kompeten\nPeralatan angkat yang diperakui\nTaklimat keselamatan (toolbox talk)"),
       recommended: {
-        elimination: t("Do not lift over people\nPrefabricate to reduce the number of lifts", "Jangan angkat di atas orang\nPrafabrikasi untuk mengurangkan bilangan pengangkatan"),
+        elimination: t("Prefabricate to reduce the number of lifts", "Prafabrikasi untuk mengurangkan bilangan pengangkatan"),
         substitution: t("", ""),
         engineering: t("Rated capacity indicator and limit switches fitted and working\nOutrigger pads on firm ground, fully extended and levelled\nTag line to control the load", "Penunjuk kapasiti terkadar dan suis had dipasang dan berfungsi\nPad outrigger di atas tanah kukuh, dipanjangkan sepenuhnya dan diratakan\nTali kawalan untuk mengawal beban"),
-        administrative: t("Confirm the crane has a valid certificate of fitness before use\nTest limit switches and indicators before each shift\nApproved lifting plan for each lift, with the correct sling angle\nLifting supervisor and exclusion zone\nClear signals (radio or hand)\nStop in strong wind or if anyone enters the zone\nInspect crane, slings, shackles and hooks before use", "Sahkan kren mempunyai perakuan kelayakan yang sah sebelum digunakan\nUji suis had dan penunjuk sebelum setiap syif\nPelan pengangkatan yang diluluskan bagi setiap pengangkatan, dengan sudut sling yang betul\nPenyelia pengangkatan dan zon larangan masuk\nIsyarat yang jelas (radio atau tangan)\nBerhenti semasa angin kuat atau jika sesiapa memasuki zon\nPeriksa kren, sling, shackle dan cangkuk sebelum digunakan"),
+        administrative: t("Confirm the crane has a valid certificate of fitness before use\nTest limit switches and indicators before each shift\nApproved lifting plan for each lift, with the correct sling angle\nLifting supervisor and exclusion zone; never lift over people\nClear signals (radio or hand)\nStop in strong wind or if anyone enters the zone\nInspect crane, slings, shackles and hooks before use", "Sahkan kren mempunyai perakuan kelayakan yang sah sebelum digunakan\nUji suis had dan penunjuk sebelum setiap syif\nPelan pengangkatan yang diluluskan bagi setiap pengangkatan, dengan sudut sling yang betul\nPenyelia pengangkatan dan zon larangan masuk; jangan angkat di atas orang\nIsyarat yang jelas (radio atau tangan)\nBerhenti semasa angin kuat atau jika sesiapa memasuki zon\nPeriksa kren, sling, shackle dan cangkuk sebelum digunakan"),
         ppe: t("Helmet, gloves, safety shoes, high-visibility vest", "Topi keledar, sarung tangan, kasut keselamatan, jaket keterlihatan tinggi")
       },
       legalRef: refs(plant("5(6), 15, 16"), osha("27D"), OSHA_RA)
@@ -219,7 +219,7 @@ var HIRARC_HAZARDS = (function () {
       effect: t("Trench wall collapses. Worker buried, serious injury or death.", "Dinding parit runtuh. Pekerja tertimbus, kecederaan serius atau kematian."),
       existingControls: t("Excavation permit as per site rules\nSoil checked\nSpoil and plant kept away from the edge\nSafe access and exit", "Permit pengorekan mengikut peraturan tapak\nTanah diperiksa\nTanah korekan dan loji jauh dari tepi\nAkses masuk dan keluar yang selamat"),
       recommended: {
-        elimination: t("Dig only as deep as necessary\nUse a trenchless method where practicable", "Gali setakat kedalaman yang perlu\nGuna kaedah tanpa parit jika praktik"),
+        elimination: t("Dig only as deep as necessary\nUse a trenchless method where practicable", "Gali setakat kedalaman yang perlu\nGuna kaedah tanpa parit jika praktikal"),
         substitution: t("", ""),
         engineering: t("Shoring, trench box or battering before anyone enters\nLadder within reach\nDewater the trench\nEdge barrier", "Penyokong, kotak parit atau pencerunan sebelum sesiapa masuk\nTangga dalam jangkauan\nSedut keluar air dari parit\nPenghadang di tepi"),
         administrative: t("Designated person inspects at the start of each shift, after any event affecting stability and after any fall of material\nRecord and report unsafe findings\nStop work if the wall moves\nSet and mark a minimum stand-off distance for spoil, plant and vehicle traffic", "Orang yang ditetapkan memeriksa pada permulaan setiap syif, selepas sebarang kejadian yang menjejaskan kestabilan dan selepas sebarang bahan runtuh\nRekod dan laporkan dapatan tidak selamat\nHentikan kerja jika dinding bergerak\nTetapkan dan tandakan jarak minimum bagi tanah korekan, loji dan lalu lintas kenderaan dari tepi"),
@@ -236,8 +236,8 @@ var HIRARC_HAZARDS = (function () {
       effect: t("Electric shock, gas leak, flooding or loss of service.", "Renjatan elektrik, kebocoran gas, banjir atau gangguan perkhidmatan."),
       existingControls: t("Latest service drawings\nHand digging near known services\nOperator and spotter briefed on the no-go zone", "Lukisan perkhidmatan terkini\nPenggalian tangan berhampiran perkhidmatan yang diketahui\nPengendali dan pemerhati diberi taklimat zon larangan"),
       recommended: {
-        elimination: t("Re-route the work to avoid live services where practicable", "Alihkan laluan kerja untuk mengelakkan perkhidmatan yang aktif jika praktik"),
-        substitution: t("Use vacuum or hydro excavation near known services where practicable", "Guna pengorekan vakum atau hidro berhampiran perkhidmatan yang diketahui jika praktik"),
+        elimination: t("Re-route the work to avoid live services where practicable", "Alihkan laluan kerja untuk mengelakkan perkhidmatan yang aktif jika praktikal"),
+        substitution: t("Use vacuum or hydro excavation near known services where practicable", "Guna pengorekan vakum atau hidro berhampiran perkhidmatan yang diketahui jika praktikal"),
         engineering: t("Fence off the located service route to keep machines out of the no-go zone", "Pagar laluan perkhidmatan yang telah dikesan bagi menghalang mesin daripada zon larangan masuk"),
         administrative: t("Scan with a cable and pipe locator and mark the results before digging\nDig trial pits to confirm service positions before using the machine\nExcavation permit\nObtain drawings and notify the service owner\nStop if anything unknown is found\nBrief operator and spotter", "Imbas dengan alat pengesan kabel dan paip dan tandakan hasilnya sebelum menggali\nGali lubang percubaan untuk mengesahkan kedudukan perkhidmatan sebelum menggunakan mesin\nPermit pengorekan\nDapatkan lukisan dan maklumkan pemilik perkhidmatan\nBerhenti jika terjumpa sesuatu yang tidak diketahui\nBeri taklimat kepada pengendali dan pemerhati"),
         ppe: t("Helmet, high-visibility vest, safety shoes, insulated gloves for cable work", "Topi keledar, jaket keterlihatan tinggi, kasut keselamatan, sarung tangan berpenebat untuk kerja kabel")
@@ -272,7 +272,7 @@ var HIRARC_HAZARDS = (function () {
       effect: t("Lung disease, hearing loss, hand-arm vibration injury, eye or body injury.", "Penyakit paru-paru, kehilangan pendengaran, kecederaan getaran tangan-lengan, kecederaan mata atau badan."),
       existingControls: t("Wet cutting or dust extraction\nCorrect blade and guard\nMachine checked before use", "Pemotongan basah atau penyedutan debu\nBilah dan pengadang yang betul\nMesin diperiksa sebelum digunakan"),
       recommended: {
-        elimination: t("Use precast elements or non-cutting fixing methods where practicable", "Guna elemen pra-tuang atau kaedah pemasangan tanpa pemotongan jika praktik"),
+        elimination: t("Use precast elements or non-cutting fixing methods where practicable", "Guna elemen pra-tuang atau kaedah pemasangan tanpa pemotongan jika praktikal"),
         substitution: t("", ""),
         engineering: t("Enclose or screen the cutting area to contain dust and noise\nScan for rebar and live cables before drilling\nBarricade against flying fragments", "Kurung atau tabir kawasan pemotongan bagi menahan debu dan bising\nImbas tetulang dan kabel hidup sebelum menggerudi\nBarikad daripada serpihan terbang"),
         administrative: t("Limit exposure time and rotate workers\nChemical health risk assessment for silica dust\nNoise assessment and hearing protection zone where exposure may exceed the limit\nWorker training", "Hadkan masa pendedahan dan pusingkan pekerja\nPenilaian risiko bahan kimia kepada kesihatan bagi debu silika\nPenilaian bising dan zon perlindungan pendengaran jika pendedahan mungkin melebihi had\nLatihan pekerja"),
@@ -310,7 +310,7 @@ var HIRARC_HAZARDS = (function () {
       recommended: {
         elimination: t("Order timber cut to size to avoid cutting on site", "Tempah kayu yang dipotong mengikut saiz bagi mengelakkan pemotongan di tapak"),
         substitution: t("", ""),
-        engineering: t("Fence or jig to hold the timber so hands stay clear of the blade\nBench saw with dust extraction where practicable", "Pagar atau jig untuk memegang kayu supaya tangan jauh daripada bilah\nGergaji meja dengan penyedut debu jika praktik"),
+        engineering: t("Fence or jig to hold the timber so hands stay clear of the blade\nBench saw with dust extraction where practicable", "Pagar atau jig untuk memegang kayu supaya tangan jauh daripada bilah\nGergaji meja dengan penyedut debu jika praktikal"),
         administrative: t("Isolate before changing the blade\nInspect the blade for damage or dull teeth before each use\nKeep the work area clear of offcuts", "Asingkan tenaga sebelum menukar bilah\nPeriksa bilah untuk kerosakan atau gigi tumpul sebelum setiap penggunaan\nKekalkan kawasan kerja bebas daripada potongan sisa"),
         ppe: t("Safety glasses, hearing protection, dust mask, safety shoes", "Cermin mata keselamatan, pelindung pendengaran, topeng debu, kasut keselamatan")
       },
@@ -325,7 +325,7 @@ var HIRARC_HAZARDS = (function () {
       effect: t("Board or tool strikes a worker below. Dust irritation to eyes.", "Papan atau alat menghentam pekerja di bawah. Habuk menyebabkan kerengsaan mata."),
       existingControls: t("Area below kept clear\nHelmet, goggles, dust mask", "Kawasan di bawah dikosongkan\nTopi keledar, goggle, topeng debu"),
       recommended: {
-        elimination: t("Lower and work on panels at floor level where practicable", "Turunkan dan kerjakan panel di aras lantai jika praktik"),
+        elimination: t("Lower and work on panels at floor level where practicable", "Turunkan dan kerjakan panel di aras lantai jika praktikal"),
         substitution: t("", ""),
         engineering: t("Support panels while fixing\nDebris bags or tool lanyards\nStable mobile tower, not chairs or improvised platforms", "Sokong panel semasa memasang\nBeg serpihan atau tali pengikat alat\nMenara bergerak yang stabil, bukan kerusi atau platform buatan sendiri"),
         administrative: t("Two-person handling\nBarricade and sign the exclusion zone below\nLower panels carefully", "Pengendalian oleh dua orang\nBarikad dan pasang tanda pada zon larangan masuk di bawah\nTurunkan panel dengan berhati-hati"),
@@ -345,9 +345,9 @@ var HIRARC_HAZARDS = (function () {
       existingControls: t("Distribution board with RCD and weather cover\nCables, plugs and sockets checked\nDamaged cables removed", "Papan agihan dengan RCD dan penutup cuaca\nKabel, palam dan soket diperiksa\nKabel rosak dialihkan"),
       recommended: {
         elimination: t("", ""),
-        substitution: t("Use battery or low-voltage tools where practicable", "Guna alat berbateri atau voltan rendah jika praktik"),
-        engineering: t("RCD of 30 mA or less, tested regularly\nProtect cables or lift them off the ground\nScan for live cables before drilling into existing structure", "RCD 30 mA atau kurang, diuji secara berkala\nLindungi kabel atau angkat dari tanah\nImbas kabel hidup sebelum menggerudi struktur sedia ada"),
-        administrative: t("Competent person checks the installation\nLock off before repair\nRegular inspection with colour-coded tags", "Orang kompeten memeriksa pemasangan\nKunci pengasingan sebelum pembaikan\nPemeriksaan berkala dengan tag berkod warna"),
+        substitution: t("Use battery or low-voltage tools where practicable", "Guna alat berbateri atau voltan rendah jika praktikal"),
+        engineering: t("RCD of 30 mA or less, tested regularly\nProtect cables or lift them off the ground", "RCD 30 mA atau kurang, diuji secara berkala\nLindungi kabel atau angkat dari tanah"),
+        administrative: t("Competent person checks the installation\nLock off before repair\nRegular inspection with colour-coded tags\nScan for live cables before drilling into existing structure", "Orang kompeten memeriksa pemasangan\nKunci pengasingan sebelum pembaikan\nPemeriksaan berkala dengan tag berkod warna\nImbas kabel hidup sebelum menggerudi struktur sedia ada"),
         ppe: t("Insulated gloves where required, safety shoes, helmet", "Sarung tangan berpenebat jika perlu, kasut keselamatan, topi keledar")
       },
       legalRef: refs(ELEC, OSHA_RA)
@@ -399,7 +399,7 @@ var HIRARC_HAZARDS = (function () {
       recommended: {
         elimination: t("", ""),
         substitution: t("", ""),
-        engineering: t("Cover modules to reduce output where practicable\nCover or tape open connector ends\nLock connectors fully; do not disconnect under load", "Tutup modul bagi mengurangkan keluaran jika praktik\nTutup atau lekatkan pita pada hujung penyambung terbuka\nKunci penyambung sepenuhnya; jangan putuskan semasa berbeban"),
+        engineering: t("Cover modules to reduce output where practicable\nCover or tape open connector ends\nLock connectors fully; do not disconnect under load", "Tutup modul bagi mengurangkan keluaran jika praktikal\nTutup atau lekatkan pita pada hujung penyambung terbuka\nKunci penyambung sepenuhnya; jangan putuskan semasa berbeban"),
         administrative: t("Treat every string as live\nCheck polarity before connecting\nLock-out tag-out where possible\nStandby person", "Anggap setiap rentetan sebagai hidup\nSemak kekutuban sebelum menyambung\nPenguncian dan penandaan (LOTO) jika boleh\nOrang bersedia (standby)"),
         ppe: t("Insulated gloves, face shield, helmet, safety shoes", "Sarung tangan berpenebat, perisai muka, topi keledar, kasut keselamatan")
       },
@@ -433,7 +433,7 @@ var HIRARC_HAZARDS = (function () {
       effect: t("Hand or body crushed. Pipe falls into the trench.", "Tangan atau badan terhimpit. Paip jatuh ke dalam parit."),
       existingControls: t("Certified slings and approved lifting plan\nWorkers clear of the suspended pipe and trench side\nGuide with tools or tag line only", "Sling diperakui dan pelan pengangkatan diluluskan\nPekerja jauh dari paip tergantung dan tepi parit\nPandu dengan alat atau tali kawalan sahaja"),
       recommended: {
-        elimination: t("Lay from outside the trench using a pipe handler where practicable", "Letakkan dari luar parit menggunakan pengendali paip jika praktik"),
+        elimination: t("Lay from outside the trench using a pipe handler where practicable", "Letakkan dari luar parit menggunakan pengendali paip jika praktikal"),
         substitution: t("", ""),
         engineering: t("Shoring or battering before anyone enters\nPipe guides or stop blocks at the joint so sections cannot swing into the trench wall", "Penyokong atau pencerunan sebelum sesiapa masuk\nPemandu paip atau blok henti di sambungan supaya bahagian paip tidak berayun ke dinding parit"),
         administrative: t("Confirm lifting equipment is in sound condition, with a valid certificate of fitness where required\nBanksman controls plant and lift\nKeep hands away from joints\nTrench rescue plan", "Sahkan peralatan angkat dalam keadaan baik, dengan perakuan kelayakan yang sah jika diperlukan\nPenunjuk arah mengawal loji dan pengangkatan\nJauhkan tangan dari sambungan\nPelan menyelamat parit"),
@@ -506,7 +506,7 @@ var HIRARC_HAZARDS = (function () {
       existingControls: t("Equipment, cable and earth clamp checked\nFlammables removed\nFire blanket\nCompetent welder", "Peralatan, kabel dan pengapit bumi diperiksa\nBahan mudah terbakar dialihkan\nSelimut api\nPengimpal yang kompeten"),
       recommended: {
         elimination: t("Prefabricate in a designated safe area to avoid hot work at the point of use", "Prafabrikasi di kawasan selamat yang ditetapkan bagi mengelakkan kerja panas di tempat penggunaan"),
-        substitution: t("Use cold methods (mechanical fixing, cold cutting) instead of hot work where practicable", "Guna kaedah sejuk (pemasangan mekanikal, pemotongan sejuk) menggantikan kerja panas jika praktik"),
+        substitution: t("Use cold methods (mechanical fixing, cold cutting) instead of hot work where practicable", "Guna kaedah sejuk (pemasangan mekanikal, pemotongan sejuk) menggantikan kerja panas jika praktikal"),
         engineering: t("Screens or curtains that catch sparks and shield others from arc radiation\nClear combustible dust and materials\nVentilation or fume extraction", "Skrin atau langsir yang menahan percikan dan melindungi orang lain daripada sinaran arka\nBersihkan habuk dan bahan mudah terbakar\nPengudaraan atau penyedutan wasap"),
         administrative: t("Hot work permit\nFire watch during and after the work\nFire extinguisher at hand", "Permit kerja panas\nPengawas api semasa dan selepas kerja\nPemadam api sedia ada"),
         ppe: t("Welding helmet, flame-resistant long-sleeved clothing, gloves, apron, respirator where required", "Topeng kimpalan, pakaian lengan panjang tahan api, sarung tangan, apron, respirator jika perlu")
@@ -576,7 +576,7 @@ var HIRARC_HAZARDS = (function () {
       existingControls: t("SDS read\nCorrect containers\nCareful decanting\nFace shield and chemical gloves", "SDS dibaca\nBekas yang betul\nPemindahan dengan berhati-hati\nPerisai muka dan sarung tangan kimia"),
       recommended: {
         elimination: t("", ""),
-        substitution: t("Use a weaker or less hazardous product where practicable", "Guna produk yang lebih lemah atau kurang berbahaya jika praktik"),
+        substitution: t("Use a weaker or less hazardous product where practicable", "Guna produk yang lebih lemah atau kurang berbahaya jika praktikal"),
         engineering: t("Pump or dispenser instead of pouring\nEye wash and neutralising material at the work point", "Pam atau pengagih menggantikan penuangan\nPencuci mata dan bahan peneutral di tempat kerja"),
         administrative: t("Do not overfill containers\nChemical health risk assessment\nMedical surveillance where the assessment requires it\nTraining", "Jangan isi bekas terlalu penuh\nPenilaian risiko bahan kimia kepada kesihatan\nPengawasan perubatan jika penilaian memerlukan\nLatihan"),
         ppe: t("Splash goggles under the face shield, chemical-resistant apron and boots; confirm glove material against the SDS", "Goggle percikan di bawah perisai muka, apron dan but tahan bahan kimia; sahkan bahan sarung tangan berdasarkan SDS")
@@ -628,7 +628,7 @@ var HIRARC_HAZARDS = (function () {
       effect: t("Worker loses consciousness or dies. Rescuer also at risk.", "Pekerja pengsan atau mati. Penyelamat turut berisiko."),
       existingControls: t("Confined space permit\nGas test before and during entry\nTrained, authorised entrants only\nStandby person outside", "Permit ruang terkurung\nUjian gas sebelum dan semasa masuk\nPekerja masuk yang terlatih dan dibenarkan sahaja\nOrang bersedia (standby) di luar"),
       recommended: {
-        elimination: t("Do the job from outside where practicable (camera, long-reach tools)", "Lakukan kerja dari luar jika praktik (kamera, alat berjangkauan panjang)"),
+        elimination: t("Do the job from outside where practicable (camera, long-reach tools)", "Lakukan kerja dari luar jika praktikal (kamera, alat berjangkauan panjang)"),
         substitution: t("", ""),
         engineering: t("Forced ventilation\nContinuous gas monitoring with alarms, calibrated before use\nRetrieval tripod, harness and lifeline\nCommunication line", "Pengudaraan paksa\nPemantauan gas berterusan dengan penggera, ditentukur sebelum digunakan\nTripod penyelamat, abah-abah dan tali hayat\nTalian komunikasi"),
         administrative: t("Standby person has no other duties, keeps continuous contact and never enters to rescue\nRescue plan rehearsed before the job\nMedical fitness check for entrants\nNo rescue entry without breathing apparatus", "Orang bersedia tidak mempunyai tugas lain, sentiasa berhubung dan tidak sekali-kali masuk untuk menyelamat\nPelan menyelamat dilatih sebelum kerja\nPemeriksaan kesihatan bagi pekerja masuk\nTiada kemasukan menyelamat tanpa alat bantuan pernafasan"),
@@ -645,7 +645,7 @@ var HIRARC_HAZARDS = (function () {
       effect: t("Worker is trapped, falls or cannot be rescued quickly.", "Pekerja terperangkap, jatuh atau tidak dapat diselamatkan dengan segera."),
       existingControls: t("Entry point controlled\nAccess ladder\nAir tested\nNo lone working", "Pintu masuk dikawal\nTangga akses\nUdara diuji\nTiada kerja bersendirian"),
       recommended: {
-        elimination: t("Inspect from the surface by camera or pole where practicable", "Periksa dari permukaan menggunakan kamera atau galah jika praktik"),
+        elimination: t("Inspect from the surface by camera or pole where practicable", "Periksa dari permukaan menggunakan kamera atau galah jika praktikal"),
         substitution: t("", ""),
         engineering: t("Retrieval line or tripod, forced ventilation\nBarrier around the opening", "Tali penyelamat atau tripod, pengudaraan paksa\nPenghadang di sekeliling bukaan"),
         administrative: t("Permit based on the confined space assessment\nRecord gas test results on the permit\nStandby person at the entry at all times\nRescue plan in place", "Permit berdasarkan penilaian ruang terkurung\nRekod keputusan ujian gas pada permit\nOrang bersedia di pintu masuk pada setiap masa\nPelan menyelamat disediakan"),
@@ -664,7 +664,7 @@ var HIRARC_HAZARDS = (function () {
       effect: t("Back strain, muscle and hand injuries.", "Ketegangan belakang, kecederaan otot dan tangan."),
       existingControls: t("Correct lifting technique\nTeam lift for bulky items\nGloves, safety shoes", "Teknik mengangkat yang betul\nAngkatan berpasukan untuk barang besar\nSarung tangan, kasut keselamatan"),
       recommended: {
-        elimination: t("Use mechanical handling (forklift, crane) instead of carrying where practicable", "Guna pengendalian mekanikal (forklift, kren) menggantikan pengangkutan manual jika praktik"),
+        elimination: t("Use mechanical handling (forklift, crane) instead of carrying where practicable", "Guna pengendalian mekanikal (forklift, kren) menggantikan pengangkutan manual jika praktikal"),
         substitution: t("Use smaller or lighter units (for example lighter pack sizes)", "Guna unit lebih kecil atau lebih ringan (contohnya saiz bungkusan lebih ringan)"),
         engineering: t("Provide lifting aids (trolleys, hoists)\nKeep the route level and clear", "Sediakan alat bantu angkat (troli, hoist)\nKekalkan laluan rata dan bersih"),
         administrative: t("Plan the route and drop-off point first\nSet a maximum weight per person using the ergonomics risk assessment\nAvoid twisting while carrying\nRotate tasks\nManual handling training", "Rancang laluan dan tempat letak terlebih dahulu\nTetapkan berat maksimum bagi setiap orang menggunakan penilaian risiko ergonomik\nElakkan memusing badan semasa membawa\nPusingkan tugas\nLatihan pengendalian manual"),
@@ -824,7 +824,7 @@ var HIRARC_HAZARDS = (function () {
         elimination: t("", ""),
         substitution: t("", ""),
         engineering: t("Lightning detector with alarm for roof or crane work", "Pengesan petir dengan penggera bagi kerja bumbung atau kren"),
-        administrative: t("Written restart rule, with a waiting period after the last lightning or thunder set in the site rules\nShelter in a building or vehicle, not under trees, scaffold or open steel\nHeadcount afterwards\nWorkers may leave a position of imminent danger after informing the employer, where the employer fails to act to remove the danger", "Peraturan bertulis untuk memulakan semula kerja, dengan tempoh menunggu selepas kilat atau guruh terakhir ditetapkan dalam peraturan tapak\nBerlindung dalam bangunan atau kenderaan, bukan di bawah pokok, perancah atau keluli terbuka\nKira kehadiran selepas itu\nPekerja boleh meninggalkan tempat yang menghadapi bahaya imminen selepas memaklumkan majikan, jika majikan gagal mengambil tindakan untuk menghapuskan bahaya itu"),
+        administrative: t("Written restart rule, with a waiting period after the last lightning or thunder set in the site rules\nShelter in a building or vehicle, not under trees, scaffold or open steel\nHeadcount afterwards\nWorkers may leave a position of imminent danger after informing the employer, where the employer fails to act to remove the danger", "Peraturan bertulis untuk memulakan semula kerja, dengan tempoh menunggu selepas kilat atau guruh terakhir ditetapkan dalam peraturan tapak\nBerlindung dalam bangunan atau kenderaan, bukan di bawah pokok, perancah atau keluli terbuka\nKira kehadiran selepas itu\nPekerja boleh meninggalkan tempat yang menghadapi bahaya yang hampir berlaku selepas memaklumkan majikan, jika majikan gagal mengambil tindakan untuk menghapuskan bahaya itu"),
         ppe: t("", "")
       },
       legalRef: refs(osha("26A"), cdm("36"), OSHA_RA)

@@ -12,14 +12,13 @@ desktop.ini
 *.pdf
 *.csv
 *.xlsx
-hirarc-*.json
 node_modules/
 
 # Local env / secrets (never commit)
 .env
 .env.*
-*.json
-!package*.json
+hirarc*.json
+assessment*.json
 *.log
 *.bak
 ~$*

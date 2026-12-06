@@ -53,7 +53,7 @@ var HirarcI18n = (function () {
     "confirm.title": "Are you sure?",
     "confirm.deleteRow": "Delete row {n}? This cannot be undone.",
     "confirm.deleteAssessment": "Delete the assessment “{title}”? This cannot be undone.",
-    "confirm.unsavedLeave": "This assessment could not be saved in this browser. Choose Cancel and use Export JSON first to keep a copy, or continue and lose the unsaved changes.",
+    "confirm.unsavedLeave": "This assessment has changes that are not saved. Choose Cancel and use Export JSON first to keep a copy, or continue and lose the unsaved changes.",
     "confirm.continueAnyway": "Continue anyway",
 
     "footer.disclaimer": "This is a helper tool. The assessment must be reviewed and approved by a competent person. It is not legal advice.",
@@ -234,7 +234,7 @@ var HirarcI18n = (function () {
     "confirm.title": "Adakah anda pasti?",
     "confirm.deleteRow": "Padam baris {n}? Tindakan ini tidak boleh dibuat asal.",
     "confirm.deleteAssessment": "Padam penaksiran “{title}”? Tindakan ini tidak boleh dibuat asal.",
-    "confirm.unsavedLeave": "Penaksiran ini tidak dapat disimpan dalam pelayar ini. Pilih Batal dan gunakan Eksport JSON dahulu untuk menyimpan salinan, atau teruskan dan perubahan yang belum disimpan akan hilang.",
+    "confirm.unsavedLeave": "Penaksiran ini mempunyai perubahan yang belum disimpan. Pilih Batal dan gunakan Eksport JSON dahulu untuk menyimpan salinan, atau teruskan dan perubahan tersebut akan hilang.",
     "confirm.continueAnyway": "Teruskan juga",
 
     "footer.disclaimer": "Ini ialah alat bantuan. Penaksiran mesti disemak dan diluluskan oleh orang yang kompeten. Ia bukan nasihat undang-undang.",
