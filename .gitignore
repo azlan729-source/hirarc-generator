@@ -18,3 +18,12 @@ node_modules/
 # Local env / secrets (never commit)
 .env
 .env.*
+*.json
+!package*.json
+*.log
+*.bak
+~$*
+*.key
+*.pem
+.claude/
+*.local.*

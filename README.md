@@ -6,8 +6,8 @@ It is a static site: plain HTML, CSS and JavaScript, no build step, no backend, 
 
 > **Disclaimer.** This is a helper tool. A competent person must review and approve every assessment before it is used. The hazard library and legal references are general guidance only and may not fit your site. This tool is not legal advice.
 
-![Screenshot placeholder](docs/screenshot.png)
-<!-- Replace docs/screenshot.png with a real screenshot of the app. -->
+![HIRARC Generator screenshot](docs/screenshot.png)
+<!-- Screenshot: replace docs/screenshot.png with your own if you change the design. -->
 
 ## Features
 
@@ -15,7 +15,7 @@ It is a static site: plain HTML, CSS and JavaScript, no build step, no backend, 
 - **Worksheet rows**: work activity, hazard, hazard classification (physical, chemical, biological, ergonomic, psychosocial), event and consequence, existing controls, likelihood justification, Likelihood (L) x Severity (S), risk score and level, additional risk controls by the hierarchy of controls (elimination, substitution, engineering, administrative, PPE), residual L x S and risk, person in charge and due date, remarks.
 - **Risk levels** colour-coded **and** written as text (Low / Medium / High), so they still read on a black-and-white printout.
 - **DOSH 5 x 5 matrix reference panel** with the likelihood and severity descriptors and the required action for each risk level.
-- **Hazard library** of common hazards (work at height, confined space, hot work, manual handling, electrical, chemicals, slips and trips, noise, vehicles and mobile plant, lifting, excavation and more), in English and BM. Pick one to prefill a row, then edit it to fit your site. Likelihood and severity are never prefilled: you must assess them.
+- **Hazard library** of common hazards (work at height, confined space, hot work, manual handling, electrical, chemicals, slips and trips, noise, vehicles and mobile plant, lifting, excavation and more), in English and BM. Pick one to prefill a row, then edit it to fit your site. Its legal references (Malaysian Acts, regulations and DOSH guidelines) are copied into the Remarks column. Check that they apply to your work. Likelihood and severity are never prefilled: you must assess them.
 - Add, delete, duplicate and reorder rows. **Autosave**. Keep **several assessments** and switch between them.
 - **Export**: print-friendly A4 landscape layout (use the browser's *Print > Save as PDF*), **CSV** that opens in Excel (UTF-8, BM text safe), and **JSON** export/import for backup or moving to another device.
 - **Responsive**: rows turn into cards on a phone, so you can fill it in at the work site.
@@ -63,11 +63,11 @@ Source: Department of Occupational Safety and Health (DOSH / JKKP), Ministry of 
 | **2 Remote** | 2 L | 4 L | 6 M | 8 M | 10 M |
 | **1 Inconceivable** | 1 L | 2 L | 3 L | 4 L | 5 M |
 
-| Score | Level | Action (DOSH 2008, Table D) |
+| Score | Level | Action (DOSH 2008, Table D, verbatim) |
 |---|---|---|
-| 15-25 | **High** | Requires immediate action to control the hazard as detailed in the hierarchy of control. Actions taken must be documented on the risk assessment form, including the date for completion. |
-| 5-12 | **Medium** | Requires a planned approach to controlling the hazard, with temporary measures if required. Actions taken must be documented on the risk assessment form, including the date for completion. |
-| 1-4 | **Low** | May be considered acceptable and further reduction may not be necessary. If the risk can be resolved quickly and efficiently, control measures should be implemented and recorded. |
+| 15-25 | **High** | A HIGH risk requires immediate action to control the hazard as detailed in the hierarchy of control. Actions taken must be documented on the risk assessment form including date for completion. |
+| 5-12 | **Medium** | A MEDIUM risk requires a planned approach to controlling the hazard and applies temporary measure if required. Actions taken must be documented on the risk assessment form including date for completion. |
+| 1-4 | **Low** | A risk identified as LOW may be considered as acceptable and further reduction may not be necessary. However, if the risk can be resolved quickly and efficiently, control measures should be implemented and recorded. |
 
 Scores of 13 and 14 cannot occur, so some organisations write the Medium band as 5-14. The result is the same.
 
@@ -85,7 +85,8 @@ js/risk.js          Scoring and risk level logic
 js/storage.js       localStorage save/load, JSON import validation
 js/export.js        CSV and JSON export
 js/app.js           UI wiring
-tests/              Logic tests (Node) and an in-browser test page
+tests/              Logic tests (shared suite, Node runner, browser page)
+docs/               Screenshot for this README
 ```
 
 ## Tests
@@ -98,7 +99,7 @@ You can also open `tests/test.html` in a browser.
 
 ## Privacy
 
-There is no server, account, cookie banner, analytics or tracking. Assessments are stored only in your browser's localStorage on your device. Exported files go where you save them.
+There is no server, account, cookie banner, analytics or tracking, and the page makes no network requests. Assessments are stored only in your browser's localStorage on your device, so anyone using the same browser profile can see them. Exported files go where you save them. Do not commit exported assessments to a public repository: they contain your company and site details.
 
 ## Contributing
 
