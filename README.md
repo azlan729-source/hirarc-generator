@@ -101,6 +101,8 @@ You can also open `tests/test.html` in a browser.
 
 There is no server, account, cookie banner, analytics or tracking, and the page makes no network requests. Assessments are stored only in your browser's localStorage on your device, so anyone using the same browser profile can see them. Exported files go where you save them. Do not commit exported assessments to a public repository: they contain your company and site details.
 
+The code never inserts user or imported text as HTML, and the tests check for unsafe APIs. No Content-Security-Policy meta tag is included, because some browsers handle CSP `'self'` differently for files opened directly from disk. If you host the app on your own server, you can add a CSP header such as `default-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'`.
+
 ## Contributing
 
 Issues and pull requests are welcome, especially corrections to the hazard library, BM wording and legal references. Please cite your source for any legal or guideline change.
