@@ -1,0 +1,20 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+
+# Local test output (screenshots, PDFs, exports)
+*.png
+!docs/*.png
+*.pdf
+*.csv
+*.xlsx
+hirarc-*.json
+node_modules/
+
+# Local env / secrets (never commit)
+.env
+.env.*

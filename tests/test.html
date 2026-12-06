@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HIRARC Generator - logic tests</title>
+  <style>
+    body { font: 14px/1.4 system-ui, sans-serif; margin: 24px; color: #1b1b1b; }
+    #summary { font-size: 18px; font-weight: 700; }
+    #summary[data-result="pass"] { color: #1b5e20; }
+    #summary[data-result="fail"] { color: #b71c1c; }
+    li.fail { color: #b71c1c; }
+    .err { display: block; font-family: monospace; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h1>HIRARC Generator: logic tests</h1>
+  <p id="summary" data-result="running">Running...</p>
+  <ol id="results"></ol>
+
+  <script src="../js/data/matrix.js"></script>
+  <script src="../js/data/hazards.js"></script>
+  <script src="../js/i18n.js"></script>
+  <script src="../js/risk.js"></script>
+  <script src="../js/storage.js"></script>
+  <script src="../js/export.js"></script>
+  <script src="logic-tests.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      var report = HirarcLogicTests.run({
+        matrix: HIRARC_MATRIX, hazards: HIRARC_HAZARDS, i18n: HirarcI18n,
+        risk: HirarcRisk, storage: HirarcStorage, exporter: HirarcExport
+      });
+      var ol = document.getElementById("results");
+      report.results.forEach(function (r) {
+        var li = document.createElement("li");
+        li.className = r.ok ? "pass" : "fail";
+        li.textContent = (r.ok ? "PASS " : "FAIL ") + r.name;
+        if (!r.ok) {
+          var err = document.createElement("span");
+          err.className = "err";
+          err.textContent = r.error;
+          li.appendChild(err);
+        }
+        ol.appendChild(li);
+      });
+      var summary = document.getElementById("summary");
+      summary.setAttribute("data-result", report.failed ? "fail" : "pass");
+      summary.textContent = (report.failed ? "FAIL: " : "PASS: ") + report.passed + " passed, " + report.failed + " failed";
+      document.title = summary.textContent;
+    }());
+  </script>
+</body>
+</html>

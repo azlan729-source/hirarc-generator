@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Open-source HIRARC / JSA worksheet generator based on the DOSH Malaysia HIRARC 2008 guideline. Runs in your browser, no account, no server.">
+  <title>HIRARC Generator</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23183B56'/%3E%3Crect x='6' y='6' width='6' height='6' fill='%232E7D32'/%3E%3Crect x='13' y='6' width='6' height='6' fill='%23F0B400'/%3E%3Crect x='20' y='6' width='6' height='6' fill='%23C62828'/%3E%3Crect x='6' y='13' width='6' height='6' fill='%232E7D32'/%3E%3Crect x='13' y='13' width='6' height='6' fill='%23F0B400'/%3E%3Crect x='20' y='13' width='6' height='6' fill='%23F0B400'/%3E%3Crect x='6' y='20' width='6' height='6' fill='%232E7D32'/%3E%3Crect x='13' y='20' width='6' height='6' fill='%232E7D32'/%3E%3Crect x='20' y='20' width='6' height='6' fill='%23F0B400'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#worksheet" data-i18n="app.skip">Skip to worksheet</a>
+
+  <!-- SVG icon sprite (inline, no external resources) -->
+  <svg class="icon-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-new" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v7M8.5 13.5h7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6h6l2 2h10v11H3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 17H4v-8h16v8h-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M7 14h10v7H7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 20h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5C6.5 4 9.5 4 12 5.5 14.5 4 17.5 4 20 5.5V19c-2.5-1.5-5.5-1.5-8 0-2.5-1.5-5.5-1.5-8 0z M12 5.5V19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M6 14l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 10l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><path d="M9 9h11v11H9z M5 15H4V4h11v1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><path d="M3 3h18v18H3z M3 9h18M3 15h18M9 3v18M15 3v18" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  </svg>
+
+  <!-- ============================== APP BAR ============================== -->
+  <header class="appbar" id="appbar">
+    <div class="appbar-inner">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 26 26" aria-hidden="true" focusable="false">
+          <rect x="1" y="1" width="7" height="7" fill="#f0b400"/><rect x="9.5" y="1" width="7" height="7" fill="#c62828"/><rect x="18" y="1" width="7" height="7" fill="#c62828"/>
+          <rect x="1" y="9.5" width="7" height="7" fill="#2e7d32"/><rect x="9.5" y="9.5" width="7" height="7" fill="#f0b400"/><rect x="18" y="9.5" width="7" height="7" fill="#c62828"/>
+          <rect x="1" y="18" width="7" height="7" fill="#2e7d32"/><rect x="9.5" y="18" width="7" height="7" fill="#2e7d32"/><rect x="18" y="18" width="7" height="7" fill="#f0b400"/>
+        </svg>
+        <div class="brand-text">
+          <h1 class="brand-title" data-i18n="app.title">HIRARC Generator</h1>
+          <p class="brand-sub" data-i18n="app.subtitle">Hazard identification, risk assessment and risk control (DOSH 2008)</p>
+        </div>
+      </div>
+
+      <div class="appbar-meta">
+        <p class="save-status" id="save-status" role="status" aria-live="polite" data-state="idle"></p>
+        <div class="lang-toggle" id="lang-toggle" role="group" aria-label="Language" data-i18n-aria="app.language">
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="true" lang="en">EN</button>
+          <button type="button" class="lang-btn" data-lang="ms" aria-pressed="false" lang="ms">BM</button>
+        </div>
+      </div>
+    </div>
+
+    <nav class="toolbar" id="toolbar" aria-label="Assessment actions" data-i18n-aria="toolbar.label">
+      <button type="button" class="tb-btn" id="btn-new">
+        <svg class="icon" aria-hidden="true"><use href="#i-new"/></svg>
+        <span data-i18n="toolbar.new">New</span>
+      </button>
+      <button type="button" class="tb-btn" id="btn-saved" aria-haspopup="dialog" aria-controls="dlg-saved">
+        <svg class="icon" aria-hidden="true"><use href="#i-folder"/></svg>
+        <span data-i18n="toolbar.saved">Saved assessments</span>
+        <span class="tb-count" id="saved-count" aria-hidden="true"></span>
+      </button>
+      <span class="tb-sep" aria-hidden="true"></span>
+      <button type="button" class="tb-btn" id="btn-print">
+        <svg class="icon" aria-hidden="true"><use href="#i-print"/></svg>
+        <span data-i18n="toolbar.print">Print / PDF</span>
+      </button>
+      <button type="button" class="tb-btn" id="btn-export-csv">
+        <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
+        <span data-i18n="toolbar.exportCsv">Export CSV</span>
+      </button>
+      <button type="button" class="tb-btn" id="btn-export-json">
+        <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
+        <span data-i18n="toolbar.exportJson">Export JSON</span>
+      </button>
+      <button type="button" class="tb-btn" id="btn-import-json" aria-controls="file-import">
+        <svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg>
+        <span data-i18n="toolbar.importJson">Import JSON</span>
+      </button>
+      <input type="file" id="file-import" class="visually-hidden" accept=".json,application/json" tabindex="-1" aria-hidden="true">
+    </nav>
+  </header>
+
+  <main class="main" id="main">
+
+    <!-- ============================== PROJECT HEADER (title block, follows the reference form) ============================== -->
+    <section class="titleblock" id="project" aria-labelledby="project-heading">
+      <h2 class="section-heading" id="project-heading" data-i18n="header.heading">Assessment details</h2>
+      <form class="hdr" id="project-form" autocomplete="off" novalidate>
+
+        <!-- Left: assessment information -->
+        <div class="hdr-info">
+          <label class="hdr-row hdr-row--company">
+            <span class="hdr-label" data-i18n="header.company">Company &amp; project title</span>
+            <span class="hdr-value">
+              <input type="text" id="hdr-company" data-header="company" placeholder="e.g. ABC Engineering Sdn Bhd / Warehouse extension project" data-i18n-placeholder="header.companyPh">
+              <span class="print-value" data-print-for="header.company" aria-hidden="true"></span>
+            </span>
+          </label>
+          <label class="hdr-row">
+            <span class="hdr-label" data-i18n="header.department">Department / section</span>
+            <span class="hdr-value">
+              <input type="text" id="hdr-department" data-header="department" placeholder="e.g. Maintenance" data-i18n-placeholder="header.departmentPh">
+              <span class="print-value" data-print-for="header.department" aria-hidden="true"></span>
+            </span>
+          </label>
+          <label class="hdr-row">
+            <span class="hdr-label" data-i18n="header.location">Location</span>
+            <span class="hdr-value">
+              <input type="text" id="hdr-location" data-header="location" placeholder="e.g. Plant 2, Pasir Gudang" data-i18n-placeholder="header.locationPh">
+              <span class="print-value" data-print-for="header.location" aria-hidden="true"></span>
+            </span>
+          </label>
+          <div class="hdr-row hdr-row--dates" role="group" aria-labelledby="hdr-dates-label">
+            <span class="hdr-label" id="hdr-dates-label"><span data-i18n="header.assessmentDate">Assessment date</span> / <span data-i18n="header.reviewDate">Review date</span></span>
+            <span class="hdr-value hdr-dates">
+              <label class="hdr-date">
+                <span class="hdr-sublabel" data-i18n="header.assessmentDate">Assessment date</span>
+                <input type="date" id="hdr-assessmentDate" data-header="assessmentDate">
+                <span class="print-value" data-print-for="header.assessmentDate" aria-hidden="true"></span>
+              </label>
+              <span class="hdr-date-sep" aria-hidden="true">/</span>
+              <label class="hdr-date">
+                <span class="hdr-sublabel" data-i18n="header.reviewDate">Review date</span>
+                <input type="date" id="hdr-reviewDate" data-header="reviewDate">
+                <span class="print-value" data-print-for="header.reviewDate" aria-hidden="true"></span>
+              </label>
+            </span>
+          </div>
+          <label class="hdr-row">
+            <span class="hdr-label" data-i18n="header.preparedBy">Prepared by</span>
+            <span class="hdr-value">
+              <input type="text" id="hdr-preparedBy" data-header="preparedBy" placeholder="Name and position" data-i18n-placeholder="header.preparedByPh">
+              <span class="print-value" data-print-for="header.preparedBy" aria-hidden="true"></span>
+            </span>
+          </label>
+        </div>
+
+        <!-- Right: approval -->
+        <div class="hdr-approval" role="group" aria-labelledby="hdr-approved-label">
+          <p class="hdr-approval-head" id="hdr-approved-label" data-i18n="header.approvedBy">Approved by</p>
+          <div class="hdr-row hdr-row--sign">
+            <span class="hdr-label" data-i18n="header.signature">Signature</span>
+            <span class="hdr-value hdr-sign"><span class="hdr-sign-hint" data-i18n="header.signatureHint">Sign on the printed copy</span></span>
+          </div>
+          <label class="hdr-row">
+            <span class="hdr-label" data-i18n="header.name">Name</span>
+            <span class="hdr-value">
+              <input type="text" id="hdr-approvedName" data-header="approvedName">
+              <span class="print-value" data-print-for="header.approvedName" aria-hidden="true"></span>
+            </span>
+          </label>
+          <label class="hdr-row">
+            <span class="hdr-label" data-i18n="header.position">Position</span>
+            <span class="hdr-value">
+              <input type="text" id="hdr-approvedPosition" data-header="approvedPosition">
+              <span class="print-value" data-print-for="header.approvedPosition" aria-hidden="true"></span>
+            </span>
+          </label>
+          <label class="hdr-row">
+            <span class="hdr-label" data-i18n="header.approvedDate">Date</span>
+            <span class="hdr-value">
+              <input type="date" id="hdr-approvedDate" data-header="approvedDate">
+              <span class="print-value" data-print-for="header.approvedDate" aria-hidden="true"></span>
+            </span>
+          </label>
+        </div>
+
+        <!-- Far right: reference number -->
+        <label class="hdr-ref">
+          <span class="hdr-label" data-i18n="header.refNo">Reference no.</span>
+          <input type="text" id="hdr-refNo" data-header="refNo" placeholder="e.g. HIRARC-MNT-001" data-i18n-placeholder="header.refNoPh">
+          <span class="print-value" data-print-for="header.refNo" aria-hidden="true"></span>
+        </label>
+
+        <!-- Full-width title bar: "HIRARC - <title>" -->
+        <label class="hdr-titlebar">
+          <span class="hdr-title-prefix">HIRARC –</span>
+          <span class="visually-hidden" data-i18n="header.title">Activity / work title</span>
+          <input type="text" id="hdr-title" data-header="title" placeholder="Activity / work title, e.g. Roof sheet replacement" data-i18n-placeholder="header.titlePh">
+          <span class="print-value" data-print-for="header.title" aria-hidden="true"></span>
+        </label>
+      </form>
+    </section>
+
+    <!-- ============================== RISK MATRIX REFERENCE ============================== -->
+    <section class="matrix-panel" id="matrix-panel" aria-labelledby="matrix-heading">
+      <h2 class="matrix-heading" id="matrix-heading">
+        <button type="button" class="matrix-toggle" id="btn-matrix-toggle" aria-expanded="false" aria-controls="matrix-body">
+          <svg class="icon icon-chevron" aria-hidden="true"><use href="#i-chevron"/></svg>
+          <svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg>
+          <span data-i18n="matrix.heading">Risk matrix reference (DOSH 5 × 5)</span>
+        </button>
+      </h2>
+      <div class="matrix-body" id="matrix-body">
+        <p class="matrix-intro" data-i18n="matrix.intro">Risk = Likelihood (L) × Severity (S). Rate each hazard with the existing controls in place.</p>
+        <div class="matrix-layout">
+          <div class="matrix-grid-wrap">
+            <h3 class="matrix-sub" data-i18n="matrix.gridHeading">Risk matrix</h3>
+            <div class="matrix-axis-note">
+              <span data-i18n="matrix.axisRows">Rows: likelihood</span>
+              <span data-i18n="matrix.axisCols">Columns: severity</span>
+            </div>
+            <!-- JS renders <table class="matrix"> here -->
+            <div class="matrix-grid" id="matrix-grid"></div>
+          </div>
+          <div class="matrix-bands-wrap">
+            <h3 class="matrix-sub" data-i18n="matrix.levelsHeading">Risk level and action</h3>
+            <!-- JS renders <li class="mx-band" data-level="..."> items here -->
+            <ul class="matrix-bands" id="matrix-levels"></ul>
+          </div>
+        </div>
+        <div class="matrix-desc-layout">
+          <div class="matrix-desc-col">
+            <h3 class="matrix-sub" data-i18n="matrix.likelihoodHeading">Likelihood (L)</h3>
+            <!-- JS renders .mx-desc-item children here -->
+            <dl class="mx-desc" id="matrix-likelihood"></dl>
+          </div>
+          <div class="matrix-desc-col">
+            <h3 class="matrix-sub" data-i18n="matrix.severityHeading">Severity (S)</h3>
+            <dl class="mx-desc" id="matrix-severity"></dl>
+          </div>
+          <div class="matrix-desc-col">
+            <h3 class="matrix-sub" data-i18n="matrix.hierarchyHeading">Hierarchy of controls</h3>
+            <!-- JS renders <li class="mx-hier-item"> items here, most to least effective -->
+            <ol class="mx-hierarchy" id="matrix-hierarchy"></ol>
+          </div>
+        </div>
+        <p class="matrix-source" id="matrix-source"></p>
+      </div>
+    </section>
+
+    <!-- ============================== WORKSHEET ============================== -->
+    <section class="sheet" id="worksheet" aria-labelledby="sheet-heading" tabindex="-1">
+      <div class="sheet-head">
+        <h2 class="section-heading" id="sheet-heading" data-i18n="sheet.heading">Assessment worksheet</h2>
+        <p class="sheet-count"><span id="row-count">0</span> <span data-i18n="sheet.rows">rows</span></p>
+      </div>
+
+      <div class="table-scroll" id="table-scroll" role="region" aria-labelledby="sheet-heading" tabindex="0">
+        <table class="ws" id="ws-table">
+          <colgroup>
+            <col class="col-no">
+            <col class="col-activity">
+            <col class="col-hazard">
+            <col class="col-cls"><col class="col-cls"><col class="col-cls"><col class="col-cls"><col class="col-cls">
+            <col class="col-effect">
+            <col class="col-existing">
+            <col class="col-just">
+            <col class="col-ls">
+            <col class="col-ls">
+            <col class="col-risk">
+            <col class="col-rec">
+            <col class="col-ls">
+            <col class="col-ls">
+            <col class="col-risk">
+            <col class="col-pic">
+            <col class="col-remarks">
+            <col class="col-actions">
+          </colgroup>
+          <thead>
+            <tr class="ws-groups">
+              <th scope="col" class="gh gh-no" rowspan="3"><span data-i18n="col.no">No.</span></th>
+              <th scope="colgroup" colspan="9" class="gh gh-identification"><span data-i18n="group.identification">Hazard identification</span></th>
+              <th scope="colgroup" colspan="4" class="gh gh-assessment"><span data-i18n="group.assessment">Risk assessment</span></th>
+              <th scope="colgroup" colspan="1" class="gh gh-control"><span data-i18n="group.control">Risk control</span></th>
+              <th scope="colgroup" colspan="4" class="gh gh-reassessment"><span data-i18n="group.reassessment">Risk re-assessment</span></th>
+              <th scope="col" class="gh gh-remarks" rowspan="3"><span data-i18n="group.remarks">Remarks</span></th>
+              <th scope="col" class="gh gh-actions" rowspan="3"><span class="visually-hidden" data-i18n="col.actions">Row actions</span></th>
+            </tr>
+            <tr class="ws-cols">
+              <th scope="col" class="g-start" rowspan="2"><span data-i18n="col.activity">Work activity</span></th>
+              <th scope="col" rowspan="2"><span data-i18n="col.hazard">Hazard</span></th>
+              <th scope="colgroup" colspan="5" class="th-cls-group"><span data-i18n="col.classification">Hazard classification</span></th>
+              <th scope="col" rowspan="2"><span data-i18n="col.effect">Event and consequence</span></th>
+              <th scope="col" rowspan="2"><span data-i18n="col.existingControls">Existing risk controls (if any)</span></th>
+              <th scope="col" class="g-start" rowspan="2"><span data-i18n="col.likelihoodJustification">Likelihood justification</span></th>
+              <th scope="col" class="th-vert" rowspan="2"><span data-i18n="col.likelihood">Likelihood (L)</span></th>
+              <th scope="col" class="th-vert" rowspan="2"><span data-i18n="col.severity">Severity (S)</span></th>
+              <th scope="col" class="th-num" rowspan="2"><span data-i18n="col.risk">Risk</span></th>
+              <th scope="col" class="g-start" rowspan="2"><span data-i18n="col.recommended">Additional risk controls</span></th>
+              <th scope="col" class="g-start th-vert" rowspan="2"><span data-i18n="col.likelihood">Likelihood (L)</span></th>
+              <th scope="col" class="th-vert" rowspan="2"><span data-i18n="col.severity">Severity (S)</span></th>
+              <th scope="col" class="th-num" rowspan="2"><span data-i18n="col.risk">Risk</span></th>
+              <th scope="col" rowspan="2"><span data-i18n="col.picDue">Person in charge (due date)</span></th>
+            </tr>
+            <tr class="ws-subcols">
+              <th scope="col" class="th-vert th-cls"><span data-i18n="col.physical">Physical</span></th>
+              <th scope="col" class="th-vert th-cls"><span data-i18n="col.chemical">Chemical</span></th>
+              <th scope="col" class="th-vert th-cls"><span data-i18n="col.biological">Biological</span></th>
+              <th scope="col" class="th-vert th-cls"><span data-i18n="col.ergonomic">Ergonomic</span></th>
+              <th scope="col" class="th-vert th-cls"><span data-i18n="col.psychosocial">Psychosocial</span></th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+
+      <div class="empty-state" id="rows-empty">
+        <p class="empty-title" data-i18n="sheet.emptyTitle">No hazards listed yet</p>
+        <p class="empty-text" data-i18n="sheet.emptyText">Add a blank row, or pick a common hazard from the library and adjust it to your site.</p>
+      </div>
+
+      <div class="add-bar" id="add-bar">
+        <button type="button" class="btn btn-primary" id="btn-add-row">
+          <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>
+          <span data-i18n="sheet.addRow">Add row</span>
+        </button>
+        <button type="button" class="btn btn-secondary" id="btn-add-from-library" aria-haspopup="dialog" aria-controls="dlg-library">
+          <svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>
+          <span data-i18n="sheet.addFromLibrary">Add from hazard library</span>
+        </button>
+      </div>
+
+      <!-- Print only: legend (sign-off lives in the header "Approved by" block) -->
+      <div class="print-legend" aria-hidden="true">
+        <span class="pl-item"><span class="risk-badge risk-badge--key" data-level="low"><span data-i18n="legend.lowRange">1–4</span> <span data-i18n="level.low">Low</span></span></span>
+        <span class="pl-item"><span class="risk-badge risk-badge--key" data-level="medium"><span data-i18n="legend.mediumRange">5–12</span> <span data-i18n="level.medium">Medium</span></span></span>
+        <span class="pl-item"><span class="risk-badge risk-badge--key" data-level="high"><span data-i18n="legend.highRange">15–25</span> <span data-i18n="level.high">High</span></span></span>
+        <span class="pl-note" data-i18n="legend.note">L = likelihood (1–5), S = severity (1–5), Risk = L × S. Re-assessment = expected risk after the additional controls are in place. ✓ = hazard classification.</span>
+        <span class="pl-basis" data-i18n="print.basis">Based on DOSH Guidelines for HIRARC 2008</span>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================== FOOTER ============================== -->
+  <footer class="footer" id="footer">
+    <p class="disclaimer" id="disclaimer" data-i18n="footer.disclaimer">This is a helper tool. The assessment must be reviewed and approved by a competent person. It is not legal advice.</p>
+    <p class="footer-note" id="footer-privacy" data-i18n="footer.privacy">Assessments are saved only in this browser. Export JSON to keep a backup or move to another device.</p>
+    <p class="footer-note" id="footer-version"></p>
+  </footer>
+
+  <!-- ============================== TOAST ============================== -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- ============================== DIALOG: HAZARD LIBRARY ============================== -->
+  <dialog class="dlg dlg-library" id="dlg-library" aria-labelledby="dlg-library-title">
+    <div class="dlg-head">
+      <h2 class="dlg-title" id="dlg-library-title" data-i18n="library.title">Hazard library</h2>
+      <button type="button" class="icon-btn dlg-close" id="btn-library-close" aria-label="Close" data-i18n-aria="common.close" title="Close" data-i18n-title="common.close">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="dlg-tools">
+      <label class="search-field">
+        <span class="visually-hidden" data-i18n="library.searchLabel">Search hazards</span>
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+        <input type="search" id="library-search" placeholder="Search hazards, activities, effects" data-i18n-placeholder="library.searchPh" autocomplete="off">
+      </label>
+      <!-- JS renders category chips (tpl-category-chip) here; first chip = "All" -->
+      <div class="chips" id="library-categories" role="group" aria-label="Filter by category" data-i18n-aria="library.categoryLabel"></div>
+    </div>
+    <p class="dlg-hint"><span id="library-count"></span> <span data-i18n="library.hint">Pick a hazard to add it as a new row. You still need to rate L and S for your site.</span></p>
+    <ul class="hz-list" id="library-list"></ul>
+    <p class="dlg-empty" id="library-empty" hidden data-i18n="library.empty">No hazards match your search. Try a shorter word or choose another category.</p>
+  </dialog>
+
+  <!-- ============================== DIALOG: SAVED ASSESSMENTS ============================== -->
+  <dialog class="dlg dlg-saved" id="dlg-saved" aria-labelledby="dlg-saved-title">
+    <div class="dlg-head">
+      <h2 class="dlg-title" id="dlg-saved-title" data-i18n="saved.title">Saved assessments</h2>
+      <button type="button" class="icon-btn dlg-close" id="btn-saved-close" aria-label="Close" data-i18n-aria="common.close" title="Close" data-i18n-title="common.close">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <p class="dlg-hint" data-i18n="saved.hint">Saved in this browser only. Open one to continue editing.</p>
+    <ul class="saved-list" id="saved-list"></ul>
+    <p class="dlg-empty" id="saved-empty" hidden data-i18n="saved.empty">No saved assessments yet. Your current work is saved automatically as you type.</p>
+    <div class="dlg-foot">
+      <button type="button" class="btn btn-secondary" id="btn-saved-new">
+        <svg class="icon" aria-hidden="true"><use href="#i-new"/></svg>
+        <span data-i18n="saved.new">Start a new assessment</span>
+      </button>
+    </div>
+  </dialog>
+
+  <!-- ============================== DIALOG: CONFIRM (optional, replaces window.confirm) ============================== -->
+  <dialog class="dlg dlg-confirm" id="dlg-confirm" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+    <form method="dialog" class="confirm-form">
+      <h2 class="dlg-title" id="confirm-title" data-i18n="confirm.title">Are you sure?</h2>
+      <p class="confirm-message" id="confirm-message"></p>
+      <div class="dlg-foot">
+        <button type="submit" class="btn btn-secondary" id="btn-confirm-cancel" value="cancel" data-i18n="common.cancel">Cancel</button>
+        <button type="submit" class="btn btn-danger" id="btn-confirm-ok" value="ok" data-i18n="common.confirmDelete">Delete</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ============================== TEMPLATES ============================== -->
+
+  <!-- One assessment row. Clone, set tr[data-row-id], fill controls, apply i18n to the clone. -->
+  <template id="tpl-row">
+    <tr class="ws-row" data-row-id="">
+      <th scope="row" class="c-no">
+        <span class="card-label" data-i18n="row.label">Row</span>
+        <span class="row-no" data-field="no"></span>
+      </th>
+
+      <!-- HAZARD IDENTIFICATION -->
+      <td class="c-text c-activity g-start" data-group="identification">
+        <span class="card-group" data-i18n="group.identification">Hazard identification</span>
+        <label class="field">
+          <span class="cell-label" data-i18n="col.activity">Work activity</span>
+          <textarea data-field="activity" rows="2"></textarea>
+          <span class="print-value" data-print-for="activity" aria-hidden="true"></span>
+        </label>
+      </td>
+      <td class="c-text c-hazard">
+        <label class="field">
+          <span class="cell-label" data-i18n="col.hazard">Hazard</span>
+          <textarea data-field="hazard" rows="2"></textarea>
+          <span class="print-value" data-print-for="hazard" aria-hidden="true"></span>
+        </label>
+      </td>
+      <td class="c-cls c-cls--physical">
+        <span class="card-sublabel" data-i18n="col.classification">Hazard classification</span>
+        <label class="field cls-field">
+          <input type="checkbox" data-field="classification.physical">
+          <span class="cell-label cls-label" data-i18n="col.physical">Physical</span>
+          <span class="print-value" data-print-for="classification.physical" aria-hidden="true"></span>
+        </label>
+      </td>
+      <td class="c-cls c-cls--chemical">
+        <label class="field cls-field">
+          <input type="checkbox" data-field="classification.chemical">
+          <span class="cell-label cls-label" data-i18n="col.chemical">Chemical</span>
+          <span class="print-value" data-print-for="classification.chemical" aria-hidden="true"></span>
+        </label>
+      </td>
+      <td class="c-cls c-cls--biological">
+        <label class="field cls-field">
+          <input type="checkbox" data-field="classification.biological">
+          <span class="cell-label cls-label" data-i18n="col.biological">Biological</span>
+          <span class="print-value" data-print-for="classification.biological" aria-hidden="true"></span>
+        </label>
+      </td>
+      <td class="c-cls c-cls--ergonomic">
+        <label class="field cls-field">
+          <input type="checkbox" data-field="classification.ergonomic">
+          <span class="cell-label cls-label" data-i18n="col.ergonomic">Ergonomic</span>
+          <span class="print-value" data-print-for="classification.ergonomic" aria-hidden="true"></span>
+        </label>
+      </td>
+      <td class="c-cls c-cls--psychosocial">
+        <label class="field cls-field">
+          <input type="checkbox" data-field="classification.psychosocial">
+          <span class="cell-label cls-label" data-i18n="col.psychosocial">Psychosocial</span>
+          <span class="print-value" data-print-for="classification.psychosocial" aria-hidden="true"></span>
+        </label>
+      </td>
+      <td class="c-text c-effect">
+        <label class="field">
+          <span class="cell-label" data-i18n="col.effect">Event and consequence</span>
+          <textarea data-field="effect" rows="2"></textarea>
+          <span class="print-value" data-print-for="effect" aria-hidden="true"></span>
+        </label>
+      </td>
+      <td class="c-text c-existing">
+        <label class="field">
+          <span class="cell-label" data-i18n="col.existingControls">Existing risk controls (if any)</span>
+          <textarea data-field="existingControls" rows="2"></textarea>
+          <span class="print-value" data-print-for="existingControls" aria-hidden="true"></span>
+        </label>
+      </td>
+
+      <!-- RISK ASSESSMENT -->
+      <td class="c-text c-just g-start" data-group="assessment">
+        <span class="card-group" data-i18n="group.assessment">Risk assessment</span>
+        <label class="field">
+          <span class="cell-label" data-i18n="col.likelihoodJustification">Likelihood justification</span>
+          <textarea data-field="likelihoodJustification" rows="2"></textarea>
+          <span class="print-value" data-print-for="likelihoodJustification" aria-hidden="true"></span>
+        </label>
+      </td>
+      <td class="c-num c-l">
+        <label class="field">
+          <span class="cell-label" data-i18n="col.likelihood">Likelihood (L)</span>
+          <select data-field="likelihood">
+            <option value="">–</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option>
+          </select>
+          <span class="print-value" data-print-for="likelihood" aria-hidden="true"></span>
+        </label>
+      </td>
+      <td class="c-num c-s">
+        <label class="field">
+          <span class="cell-label" data-i18n="col.severity">Severity (S)</span>
+          <select data-field="severity">
+            <option value="">–</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option>
+          </select>
+          <span class="print-value" data-print-for="severity" aria-hidden="true"></span>
+        </label>
+      </td>
+      <td class="c-risk">
+        <div class="field field-risk">
+          <span class="cell-label" data-i18n="col.risk">Risk</span>
+          <output class="risk-badge" data-badge="risk"><span class="rb-score" data-field="score"></span> <span class="rb-level" data-field="level"></span></output>
+        </div>
+      </td>
+
+      <!-- RISK CONTROL: additional risk controls, 5 hierarchy sub-fields in one cell -->
+      <td class="c-rec g-start" data-group="control">
+        <span class="card-group" data-i18n="group.control">Risk control</span>
+        <span class="card-sublabel" data-i18n="col.recommended">Additional risk controls</span>
+        <div class="rec-list">
+          <label class="field rec-field">
+            <span class="rec-label" data-i18n="col.elimination" title="Remove the hazard completely" data-i18n-title="hint.elimination">Elimination</span>
+            <textarea data-field="recommended.elimination" rows="1"></textarea>
+            <span class="print-value" data-print-for="recommended.elimination" aria-hidden="true"></span>
+          </label>
+          <label class="field rec-field">
+            <span class="rec-label" data-i18n="col.substitution" title="Replace with something less hazardous" data-i18n-title="hint.substitution">Substitution</span>
+            <textarea data-field="recommended.substitution" rows="1"></textarea>
+            <span class="print-value" data-print-for="recommended.substitution" aria-hidden="true"></span>
+          </label>
+          <label class="field rec-field">
+            <span class="rec-label" data-i18n="col.engineering" title="Isolate people from the hazard" data-i18n-title="hint.engineering">Engineering</span>
+            <textarea data-field="recommended.engineering" rows="1"></textarea>
+            <span class="print-value" data-print-for="recommended.engineering" aria-hidden="true"></span>
+          </label>
+          <label class="field rec-field">
+            <span class="rec-label" data-i18n="col.administrative" title="Change the way people work" data-i18n-title="hint.administrative">Administrative</span>
+            <textarea data-field="recommended.administrative" rows="1"></textarea>
+            <span class="print-value" data-print-for="recommended.administrative" aria-hidden="true"></span>
+          </label>
+          <label class="field rec-field">
+            <span class="rec-label" data-i18n="col.ppe" title="Protect the worker with personal protective equipment" data-i18n-title="hint.ppe">PPE</span>
+            <textarea data-field="recommended.ppe" rows="1"></textarea>
+            <span class="print-value" data-print-for="recommended.ppe" aria-hidden="true"></span>
+          </label>
+        </div>
+      </td>
+
+      <!-- RISK RE-ASSESSMENT -->
+      <td class="c-num c-l g-start" data-group="reassessment">
+        <span class="card-group" data-i18n="group.reassessment">Risk re-assessment</span>
+        <label class="field">
+          <span class="cell-label" data-i18n="col.residualLikelihood">Residual likelihood (L)</span>
+          <select data-field="residualLikelihood">
+            <option value="">–</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option>
+          </select>
+          <span class="print-value" data-print-for="residualLikelihood" aria-hidden="true"></span>
+        </label>
+      </td>
+      <td class="c-num c-s">
+        <label class="field">
+          <span class="cell-label" data-i18n="col.residualSeverity">Residual severity (S)</span>
+          <select data-field="residualSeverity">
+            <option value="">–</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option>
+          </select>
+          <span class="print-value" data-print-for="residualSeverity" aria-hidden="true"></span>
+        </label>
+      </td>
+      <td class="c-risk">
+        <div class="field field-risk">
+          <span class="cell-label" data-i18n="col.residualRisk">Residual risk</span>
+          <output class="risk-badge" data-badge="residual"><span class="rb-score" data-field="residualScore"></span> <span class="rb-level" data-field="residualLevel"></span></output>
+        </div>
+      </td>
+      <td class="c-picdue">
+        <label class="field field-pic">
+          <span class="cell-label" data-i18n="col.pic">Person in charge</span>
+          <textarea data-field="pic" rows="1"></textarea>
+          <span class="print-value" data-print-for="pic" aria-hidden="true"></span>
+        </label>
+        <label class="field field-due">
+          <span class="cell-label" data-i18n="col.dueDate">Due date</span>
+          <input type="date" data-field="dueDate">
+          <span class="print-value" data-print-for="dueDate" aria-hidden="true"></span>
+        </label>
+      </td>
+
+      <!-- REMARKS -->
+      <td class="c-text c-remarks g-start" data-group="remarks">
+        <span class="card-group" data-i18n="group.remarks">Remarks</span>
+        <label class="field">
+          <span class="cell-label" data-i18n="col.remarks">Remarks</span>
+          <textarea data-field="remarks" rows="2"></textarea>
+          <span class="print-value" data-print-for="remarks" aria-hidden="true"></span>
+        </label>
+      </td>
+
+      <td class="c-actions">
+        <div class="row-actions">
+          <button type="button" class="icon-btn" data-action="up" aria-label="Move row up" data-i18n-aria="row.up" title="Move row up" data-i18n-title="row.up">
+            <svg class="icon" aria-hidden="true"><use href="#i-up"/></svg>
+          </button>
+          <button type="button" class="icon-btn" data-action="down" aria-label="Move row down" data-i18n-aria="row.down" title="Move row down" data-i18n-title="row.down">
+            <svg class="icon" aria-hidden="true"><use href="#i-down"/></svg>
+          </button>
+          <button type="button" class="icon-btn" data-action="duplicate" aria-label="Duplicate row" data-i18n-aria="row.duplicate" title="Duplicate row" data-i18n-title="row.duplicate">
+            <svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>
+          </button>
+          <button type="button" class="icon-btn icon-btn--danger" data-action="delete" aria-label="Delete row" data-i18n-aria="row.delete" title="Delete row" data-i18n-title="row.delete">
+            <svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg>
+          </button>
+        </div>
+      </td>
+    </tr>
+  </template>
+
+  <!-- One saved assessment in the saved dialog. Set li[data-id]; set aria-current="true" on the open one. -->
+  <template id="tpl-saved-item">
+    <li class="saved-item" data-id="">
+      <button type="button" class="saved-open" data-action="open">
+        <span class="saved-title" data-field="title"></span>
+        <span class="saved-meta">
+          <span data-field="company"></span>
+          <span class="saved-meta-sep" aria-hidden="true">/</span>
+          <span data-field="rowCount"></span>
+          <span class="saved-meta-sep" aria-hidden="true">/</span>
+          <span data-i18n="saved.updated">Updated</span> <time data-field="updatedAt"></time>
+        </span>
+        <span class="saved-current" data-i18n="saved.current">Open now</span>
+      </button>
+      <button type="button" class="icon-btn icon-btn--danger" data-action="delete" aria-label="Delete assessment" data-i18n-aria="saved.delete" title="Delete assessment" data-i18n-title="saved.delete">
+        <svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg>
+      </button>
+    </li>
+  </template>
+
+  <!-- One hazard in the library. Set li[data-hazard-id] to the hazard id. -->
+  <template id="tpl-hazard-item">
+    <li class="hz-item" data-hazard-id="">
+      <button type="button" class="hz-pick" data-action="pick">
+        <span class="hz-category" data-field="category"></span>
+        <span class="hz-hazard" data-field="hazard"></span>
+        <span class="hz-effect" data-field="effect"></span>
+        <span class="hz-activity" data-field="activity"></span>
+        <span class="hz-legal" data-field="legalRef"></span>
+        <span class="hz-add" aria-hidden="true">
+          <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>
+          <span data-i18n="library.add">Add</span>
+        </span>
+      </button>
+    </li>
+  </template>
+
+  <!-- One category filter chip. Set data-category ("" for All), text, aria-pressed. -->
+  <template id="tpl-category-chip">
+    <button type="button" class="chip" data-category="" aria-pressed="false"></button>
+  </template>
+
+  <script src="js/data/matrix.js"></script>
+  <script src="js/data/hazards.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/risk.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/export.js"></script>
+  <script src="js/app.js"></script>
+</body>
+<!--
+  i18n keys used in this file (119 unique). Elements inside <template> also carry keys:
+  apply i18n to every cloned node. Text keys set textContent; the others set attributes.
+
+  data-i18n (textContent):
+    app.skip, app.subtitle, app.title, col.actions, col.activity, col.administrative,
+    col.biological, col.chemical, col.classification, col.dueDate, col.effect, col.elimination,
+    col.engineering, col.ergonomic, col.existingControls, col.hazard, col.likelihood,
+    col.likelihoodJustification, col.no, col.physical, col.pic, col.picDue, col.ppe,
+    col.psychosocial, col.recommended, col.remarks, col.residualLikelihood, col.residualRisk,
+    col.residualSeverity, col.risk, col.severity, col.substitution, common.cancel,
+    common.confirmDelete, confirm.title, footer.disclaimer, footer.privacy, group.assessment,
+    group.control, group.identification, group.reassessment, group.remarks, header.approvedBy,
+    header.approvedDate, header.assessmentDate, header.company, header.department, header.heading,
+    header.location, header.name, header.position, header.preparedBy, header.refNo,
+    header.reviewDate, header.signature, header.signatureHint, header.title, legend.highRange,
+    legend.lowRange, legend.mediumRange, legend.note, level.high, level.low, level.medium,
+    library.add, library.empty, library.hint, library.searchLabel, library.title, matrix.axisCols,
+    matrix.axisRows, matrix.gridHeading, matrix.heading, matrix.hierarchyHeading, matrix.intro,
+    matrix.levelsHeading, matrix.likelihoodHeading, matrix.severityHeading, print.basis, row.label,
+    saved.current, saved.empty, saved.hint, saved.new, saved.title, saved.updated,
+    sheet.addFromLibrary, sheet.addRow, sheet.emptyText, sheet.emptyTitle, sheet.heading,
+    sheet.rows, toolbar.exportCsv, toolbar.exportJson, toolbar.importJson, toolbar.new,
+    toolbar.print, toolbar.saved
+
+  data-i18n-placeholder (placeholder attribute):
+    header.companyPh, header.departmentPh, header.locationPh, header.preparedByPh, header.refNoPh,
+    header.titlePh, library.searchPh
+
+  data-i18n-title (title attribute):
+    common.close, hint.administrative, hint.elimination, hint.engineering, hint.ppe,
+    hint.substitution, row.delete, row.down, row.duplicate, row.up, saved.delete
+
+  data-i18n-aria (aria-label attribute):
+    app.language, common.close, library.categoryLabel, row.delete, row.down, row.duplicate, row.up,
+    saved.delete, toolbar.label
+-->
+</html>
