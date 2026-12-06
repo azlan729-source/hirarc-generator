@@ -32,6 +32,20 @@ It is a static site: plain HTML, CSS and JavaScript, no build step, no backend, 
 5. Assign a person in charge and a due date.
 6. Print or export. Back up your work with **Export JSON**. Clearing browser data deletes saved assessments.
 
+## Online or offline: two ways to use it
+
+| | Live app | Download (offline) |
+|---|---|---|
+| How | Open the [live app](https://azlan729-source.github.io/hirarc-generator/) | **Code → Download ZIP**, extract, open `index.html` |
+| Install | None | None |
+| Internet | Needed to load the page | Not needed at all, good for sites with no signal |
+| Updates | Automatic, you always get the latest version | Manual, download again for a new version |
+| Customise (logo, wording) | No | Yes, fork or edit the files (MIT licence) |
+
+In both cases your data stays in your own browser. Nothing is sent to the author or to GitHub, and the author cannot see your assessments.
+
+> **Your data does not follow you between the two.** The browser treats the live app and the downloaded copy as separate places, and also keeps data separate per browser (Chrome vs Edge) and per device. If an assessment seems "missing", it is probably saved in the other one. To move it: **Export JSON** where it is saved, then **Import JSON** where you want it. The same works for moving between devices or sending an assessment to a colleague.
+
 ## Run locally
 
 No install needed. Download or clone the repository and open `index.html` in a modern browser (Chrome, Edge, Firefox or Safari).
@@ -126,6 +140,13 @@ Built with help from Claude Code.
 - Pustaka hazard biasa untuk mengisi baris dengan cepat. Kemungkinan (L) dan Keterukan (S) mesti dinilai sendiri.
 - Cetak (A4 melintang, simpan sebagai PDF), eksport CSV (Excel) dan eksport/import JSON untuk sandaran.
 
-**Cara guna:** muat turun repositori ini dan buka `index.html` dalam pelayar. Tiada pemasangan diperlukan.
+**Cara guna, pilih satu:**
+
+- **Online:** buka [aplikasi live](https://azlan729-source.github.io/hirarc-generator/). Tiada pemasangan, dan sentiasa versi terkini.
+- **Offline:** tekan **Code → Download ZIP**, ekstrak, kemudian buka `index.html`. Tiada internet diperlukan, sesuai untuk tapak tanpa liputan. Muat turun semula untuk dapatkan versi baharu.
+
+Dalam kedua-dua cara, data kekal dalam pelayar anda sahaja. Pembangun tidak dapat melihat penaksiran anda.
+
+> **Data tidak berkongsi antara versi online dan offline**, antara pelayar berbeza (Chrome vs Edge) atau antara peranti. Jika penaksiran seolah-olah "hilang", ia mungkin tersimpan di tempat lain. Untuk memindahkannya, gunakan **Eksport JSON** di tempat asal, kemudian **Import JSON** di tempat baharu.
 
 **Penafian:** Ini hanyalah alat bantuan. Penaksiran mesti disemak dan diluluskan oleh orang yang kompeten sebelum digunakan. Alat ini bukan nasihat undang-undang.
