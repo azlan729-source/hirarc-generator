@@ -713,6 +713,10 @@ abbr[title] { text-decoration: none; cursor: help; }
 
 .field { display: block; height: 100%; }
 
+/* DOSH likelihood descriptor shown under the justification box (guidance, screen only) */
+.l-hint { display: block; margin-top: 4px; font-size: 11.5px; line-height: 1.35; font-style: italic; color: var(--ink-2); }
+.l-hint:empty { display: none; }
+
 .ws textarea {
   display: block;
   width: 100%;
@@ -1397,6 +1401,7 @@ abbr[title] { text-decoration: none; cursor: help; }
 }
 
 @media print {
+  .l-hint { display: none !important; }
   :root { --frame: #000; --ink: #000; --ink-2: #333; --rule: #8a8a8a; --band: #dde5ec; }
 
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }

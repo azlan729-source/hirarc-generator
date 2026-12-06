@@ -217,7 +217,19 @@
     }
   }
 
+  // Guidance only: show the DOSH descriptor for the chosen L under the justification box.
+  function updateLikelihoodHint(tr, l) {
+    var hint = tr.querySelector("[data-l-hint]");
+    if (!hint) return;
+    var d = null;
+    for (var i = 0; i < MATRIX.likelihood.length; i++) {
+      if (MATRIX.likelihood[i].value === l) { d = MATRIX.likelihood[i]; break; }
+    }
+    hint.textContent = d ? "L" + d.value + " " + I18n.pick(d.label) + ": " + I18n.pick(d.description) : "";
+  }
+
   function updateBadges(tr, row) {
+    updateLikelihoodHint(tr, row.likelihood);
     updateBadge(tr, "risk", row.likelihood, row.severity);
     updateBadge(tr, "residual", row.residualLikelihood, row.residualSeverity);
   }
