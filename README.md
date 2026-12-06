@@ -1,5 +1,7 @@
 # HIRARC / JSA Generator
 
+**Live app:** https://azlan729-source.github.io/hirarc-generator/
+
 A free, open-source web app for writing **HIRARC** (Hazard Identification, Risk Assessment and Risk Control) and **JSA** (Job Safety Analysis) worksheets, built around the 5 x 5 risk matrix in Malaysia's **DOSH Guidelines for HIRARC 2008**.
 
 It is a static site: plain HTML, CSS and JavaScript, no build step, no backend, no tracking. Everything you type stays in your own browser (localStorage). The interface is in **English and Bahasa Melayu**.
@@ -35,7 +37,7 @@ It is a static site: plain HTML, CSS and JavaScript, no build step, no backend, 
 No install needed. Download or clone the repository and open `index.html` in a modern browser (Chrome, Edge, Firefox or Safari).
 
 ```
-git clone https://github.com/<your-user>/hirarc-generator.git
+git clone https://github.com/azlan729-source/hirarc-generator.git
 ```
 
 Then double-click `index.html`.
@@ -45,7 +47,7 @@ Then double-click `index.html`.
 1. Push this repository to GitHub.
 2. Go to **Settings > Pages**.
 3. Under **Build and deployment**, set **Source** to *Deploy from a branch*, choose the `main` branch and the `/ (root)` folder, and save.
-4. After a minute the site is live at `https://<your-user>.github.io/hirarc-generator/`.
+4. After a minute the site is live at `https://azlan729-source.github.io/hirarc-generator/`.
 
 The empty `.nojekyll` file tells GitHub Pages to serve the files as they are.
 
