@@ -1,73 +1,59 @@
 # HIRARC / JSA Generator
 
-**Live app:** https://azlan729-source.github.io/hirarc-generator/
+**Try it:** https://azlan729-source.github.io/hirarc-generator/
 
-A free, open-source web app for writing **HIRARC** (Hazard Identification, Risk Assessment and Risk Control) and **JSA** (Job Safety Analysis) worksheets, built around the 5 x 5 risk matrix in Malaysia's **DOSH Guidelines for HIRARC 2008**.
+A free web app for writing **HIRARC** (Hazard Identification, Risk Assessment and Risk Control) and **JSA** worksheets. It uses the 5 x 5 risk matrix from Malaysia's **DOSH HIRARC Guidelines 2008**, works in English or Bahasa Melayu, and runs entirely in your browser.
 
-It is a static site: plain HTML, CSS and JavaScript, no build step, no backend, no tracking. Everything you type stays in your own browser (localStorage). The interface is in **English and Bahasa Melayu**.
+You don't need to sign up or install anything. What you type stays on your device.
 
-> **Disclaimer.** This is a helper tool. A competent person must review and approve every assessment before it is used. The hazard library and legal references are general guidance only and may not fit your site. This tool is not legal advice.
+> **Please read:** this tool helps you write an assessment. It doesn't replace one. A competent person still has to review and approve it before it's used. The hazard library and legal references are general starting points and may not fit your site. Nothing here is legal advice.
 
 ![HIRARC Generator screenshot](docs/screenshot.png)
-<!-- Screenshot: replace docs/screenshot.png with your own if you change the design. -->
+<!-- Replace docs/screenshot.png with your own if you change the design. -->
 
-## Features
+## What it does
 
-- **Project header** in the common Malaysian HIRARC form layout: company and project title, department/section, location, assessment and review dates, prepared by, approved by (name, position, date, signature line on print), reference no. and the activity title.
-- **Worksheet rows**: work activity, hazard, hazard classification (physical, chemical, biological, ergonomic, psychosocial), event and consequence, existing controls, likelihood justification, Likelihood (L) x Severity (S), risk score and level, additional risk controls by the hierarchy of controls (elimination, substitution, engineering, administrative, PPE), residual L x S and risk, person in charge and due date, remarks.
-- **Risk levels** colour-coded **and** written as text (Low / Medium / High), so they still read on a black-and-white printout.
-- **DOSH 5 x 5 matrix reference panel** with the likelihood and severity descriptors and the required action for each risk level.
-- **Hazard library** of common hazards (work at height, confined space, hot work, manual handling, electrical, chemicals, slips and trips, noise, vehicles and mobile plant, lifting, excavation and more), in English and BM. Pick one to prefill a row, then edit it to fit your site. Its legal references (Malaysian Acts, regulations and DOSH guidelines) are copied into the Remarks column. Check that they apply to your work. Likelihood and severity are never prefilled: you must assess them.
-- Add, delete, duplicate and reorder rows. **Autosave**. Keep **several assessments** and switch between them.
-- **Export**: print-friendly A4 landscape layout (use the browser's *Print > Save as PDF*), **CSV** that opens in Excel (UTF-8, BM text safe), and **JSON** export/import for backup or moving to another device.
-- **Responsive**: rows turn into cards on a phone, so you can fill it in at the work site.
-- **BM / EN toggle**, remembered on your device.
+- **Follows the usual Malaysian HIRARC form.** The header has the company, department, location, dates, prepared by and approved by, with a signature line on the printout. Each row covers the activity, hazard, classification, consequence, existing controls, L x S, additional controls, residual risk, PIC, due date and remarks.
+- **Works out the risk for you.** Pick Likelihood and Severity and the score and level (Low / Medium / High) appear straight away. Levels are shown as words as well as colours, so a black-and-white printout still makes sense.
+- **Comes with a hazard library.** Around 40 common hazards are included: work at height, confined space, hot work, lifting, electrical, chemicals and more. Pick one to fill a row, then adjust it for your site. Likelihood and severity are always left for you to decide.
+- **Keeps the DOSH matrix close.** A reference panel shows the descriptors and the action needed for each level. When you choose L, its descriptor appears under the justification box as a reminder.
+- **Saves as you go.** You can keep several assessments and switch between them.
+- **Prints cleanly.** The printout is A4 landscape, so you can save it as a PDF. CSV export opens in Excel, and JSON export lets you back up an assessment or move it somewhere else.
+- **Works on a phone.** Rows turn into cards on a small screen, so you can note hazards during a site walk.
 
-## How to use
+## How to use it
 
-1. Fill in the project header.
-2. Add rows with **Add row**, or **Add from hazard library** to start from a common hazard.
-3. For each row, choose Likelihood and Severity. The risk score (L x S) and level are calculated for you.
-4. Add further controls, working down the hierarchy of controls (eliminate first, PPE last), then rate the residual risk.
-5. Assign a person in charge and a due date.
-6. Print or export. Back up your work with **Export JSON**. Clearing browser data deletes saved assessments.
+1. Fill in the header.
+2. Add a row, either blank or from the hazard library.
+3. Choose L and S, and write down why you chose that likelihood.
+4. Add controls, starting from the top of the hierarchy (eliminate first, PPE last), then rate the residual risk.
+5. Assign a PIC and a due date.
+6. Print or save as PDF. Use **Export JSON** to keep a backup, because clearing your browser data deletes saved work.
 
-## Online or offline: two ways to use it
+**Saving as PDF:** click **Print / PDF**, choose *Save as PDF* as the printer, and tick **Background graphics** under *More settings*. Without that tick the risk colours won't show.
 
-| | Live app | Download (offline) |
+## Online or offline
+
+| | Live app | Downloaded copy |
 |---|---|---|
 | How | Open the [live app](https://azlan729-source.github.io/hirarc-generator/) | **Code → Download ZIP**, extract, open `index.html` |
-| Install | None | None |
-| Internet | Needed to load the page | Not needed at all, good for sites with no signal |
-| Updates | Automatic, you always get the latest version | Manual, download again for a new version |
-| Customise (logo, wording) | No | Yes, fork or edit the files (MIT licence) |
+| Internet | Needed to open the page | Not needed, handy for sites with no signal |
+| Updates | Automatic | Download again to get the latest version |
+| Customise (logo, wording) | No | Yes, edit the files or fork the repo |
 
-In both cases your data stays in your own browser. Nothing is sent to the author or to GitHub, and the author cannot see your assessments.
+Either way, your data stays in your browser. Nothing is sent to me or to GitHub, and I can't see your assessments.
 
-> **Your data does not follow you between the two.** The browser treats the live app and the downloaded copy as separate places, and also keeps data separate per browser (Chrome vs Edge) and per device. If an assessment seems "missing", it is probably saved in the other one. To move it: **Export JSON** where it is saved, then **Import JSON** where you want it. The same works for moving between devices or sending an assessment to a colleague.
+> **Can't find an assessment?** The live app and a downloaded copy keep their data separately. So do different browsers (Chrome and Edge, for example) and different devices. Your assessment is probably saved in one of the others. To move it, use **Export JSON** where it's saved, then **Import JSON** where you want it.
 
-## Run locally
+## A note on privacy
 
-No install needed. Download or clone the repository and open `index.html` in a modern browser (Chrome, Edge, Firefox or Safari).
+There are no accounts, cookies, analytics or tracking, and the page doesn't connect to anything. Assessments are kept in your browser's local storage, and there's no password. That means anyone who uses the same computer, browser and browser profile can open them. On a shared PC, export your work and then delete it from the app.
 
-```
-git clone https://github.com/azlan729-source/hirarc-generator.git
-```
+Exported files contain your company and site details. Don't upload them to a public repository.
 
-Then double-click `index.html`.
+## The risk matrix
 
-## Deploy on GitHub Pages
-
-1. Push this repository to GitHub.
-2. Go to **Settings > Pages**.
-3. Under **Build and deployment**, set **Source** to *Deploy from a branch*, choose the `main` branch and the `/ (root)` folder, and save.
-4. After a minute the site is live at `https://azlan729-source.github.io/hirarc-generator/`.
-
-The empty `.nojekyll` file tells GitHub Pages to serve the files as they are.
-
-## Risk matrix used
-
-Source: Department of Occupational Safety and Health (DOSH / JKKP), Ministry of Human Resources Malaysia, *Guidelines for Hazard Identification, Risk Assessment and Risk Control (HIRARC)*, 2008 (JKKP DP 127/789/4-47), Tables A to D. BM wording follows the JKKP Bahasa Melayu edition of the same guideline.
+Source: Department of Occupational Safety and Health (DOSH / JKKP), Ministry of Human Resources Malaysia, *Guidelines for Hazard Identification, Risk Assessment and Risk Control (HIRARC)*, 2008 (JKKP DP 127/789/4-47), Tables A to D. The BM wording follows the JKKP Bahasa Melayu edition of the same guideline.
 
 **Risk = Likelihood (L) x Severity (S)**
 
@@ -85,11 +71,29 @@ Source: Department of Occupational Safety and Health (DOSH / JKKP), Ministry of 
 | 5-12 | **Medium** | A MEDIUM risk requires a planned approach to controlling the hazard and applies temporary measure if required. Actions taken must be documented on the risk assessment form including date for completion. |
 | 1-4 | **Low** | A risk identified as LOW may be considered as acceptable and further reduction may not be necessary. However, if the risk can be resolved quickly and efficiently, control measures should be implemented and recorded. |
 
-Scores of 13 and 14 cannot occur, so some organisations write the Medium band as 5-14. The result is the same.
+Scores of 13 and 14 can't happen, which is why some companies write the Medium band as 5-14. The result is the same either way.
 
-All matrix text (descriptors, bands, actions, hierarchy of controls) lives in one file, `js/data/matrix.js`. If your organisation uses its own descriptors or action wording, edit that file. The hazard library is in `js/data/hazards.js`.
+If your company uses its own descriptors or action wording, change `js/data/matrix.js`. The hazard library lives in `js/data/hazards.js`.
 
-## Project structure
+## Contributing
+
+Spotted a wrong legal reference, an awkward BM phrase, or a hazard that's missing? Open an issue or a pull request. For anything legal, please include your source.
+
+## For developers
+
+It's plain HTML, CSS and JavaScript. There's no framework, build step or backend.
+
+```
+git clone https://github.com/azlan729-source/hirarc-generator.git
+```
+
+Open `index.html` to run it. To run the tests:
+
+```
+node tests/run-tests.js
+```
+
+You can also open `tests/test.html` in a browser.
 
 ```
 index.html          App page
@@ -98,55 +102,46 @@ js/data/matrix.js   DOSH 2008 matrix, descriptors, actions (EN + BM)
 js/data/hazards.js  Hazard library (EN + BM)
 js/i18n.js          Interface text (EN + BM)
 js/risk.js          Scoring and risk level logic
-js/storage.js       localStorage save/load, JSON import validation
+js/storage.js       Saving, loading and JSON import checks
 js/export.js        CSV and JSON export
 js/app.js           UI wiring
-tests/              Logic tests (shared suite, Node runner, browser page)
+tests/              Logic tests (Node runner and browser page)
 docs/               Screenshot for this README
 ```
 
-## Tests
+**Hosting your own copy on GitHub Pages:** go to **Settings > Pages**, set the source to *Deploy from a branch*, choose `main` and `/ (root)`, then save. The empty `.nojekyll` file makes GitHub serve the files as they are.
 
-```
-node tests/run-tests.js
-```
-
-You can also open `tests/test.html` in a browser.
-
-## Privacy
-
-There is no server, account, cookie banner, analytics or tracking, and the page makes no network requests. Assessments are stored only in your browser's localStorage on your device, so anyone using the same browser profile can see them. Exported files go where you save them. Do not commit exported assessments to a public repository: they contain your company and site details.
-
-The code never inserts user or imported text as HTML, and the tests check for unsafe APIs. No Content-Security-Policy meta tag is included, because some browsers handle CSP `'self'` differently for files opened directly from disk. If you host the app on your own server, you can add a CSP header such as `default-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'`.
-
-## Contributing
-
-Issues and pull requests are welcome, especially corrections to the hazard library, BM wording and legal references. Please cite your source for any legal or guideline change.
+User text is never inserted as HTML, and the tests check for unsafe APIs. There's no Content-Security-Policy meta tag, because some browsers treat CSP differently when a file is opened straight from disk. If you host it on your own server, you can add a header like `default-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'`.
 
 ## License
 
-[MIT](LICENSE)
-
-Built with help from Claude Code.
+[MIT](LICENSE). Built with help from Claude Code.
 
 ---
 
 ## Bahasa Melayu
 
-**Penjana HIRARC / JSA** ialah aplikasi web percuma dan sumber terbuka untuk menyediakan borang HIRARC (Pengenalpastian Hazard, Penaksiran Risiko dan Kawalan Risiko) dan JSA. Ia menggunakan matriks risiko 5 x 5 daripada *Garis Panduan HIRARC 2008* JKKP.
+**Penjana HIRARC / JSA** ialah aplikasi web percuma untuk menyediakan borang HIRARC dan JSA. Ia menggunakan matriks risiko 5 x 5 daripada *Garis Panduan HIRARC 2008* JKKP, dan boleh digunakan dalam BM atau English.
 
-- Antara muka dalam Bahasa Melayu dan Bahasa Inggeris (butang tukar bahasa).
-- Semua data disimpan dalam pelayar anda sahaja (localStorage). Tiada pelayan, tiada penjejakan.
-- Pustaka hazard biasa untuk mengisi baris dengan cepat. Kemungkinan (L) dan Keterukan (S) mesti dinilai sendiri.
-- Cetak (A4 melintang, simpan sebagai PDF), eksport CSV (Excel) dan eksport/import JSON untuk sandaran.
+Tak perlu daftar atau pasang apa-apa. Apa yang anda isi kekal dalam peranti anda sendiri.
 
-**Cara guna, pilih satu:**
+**Apa yang ada:**
 
-- **Online:** buka [aplikasi live](https://azlan729-source.github.io/hirarc-generator/). Tiada pemasangan, dan sentiasa versi terkini.
-- **Offline:** tekan **Code → Download ZIP**, ekstrak, kemudian buka `index.html`. Tiada internet diperlukan, sesuai untuk tapak tanpa liputan. Muat turun semula untuk dapatkan versi baharu.
+- Format borang HIRARC yang biasa digunakan di Malaysia, termasuk ruang Disediakan Oleh dan Diluluskan Oleh.
+- Skor dan tahap risiko dikira sendiri sebaik sahaja anda pilih L dan S.
+- Pustaka hazard biasa untuk mengisi baris dengan cepat. Nilai L dan S tetap anda yang tentukan.
+- Cetak dalam A4 melintang atau simpan sebagai PDF, eksport CSV untuk Excel, dan eksport/import JSON untuk sandaran.
+- Boleh digunakan di telefon.
 
-Dalam kedua-dua cara, data kekal dalam pelayar anda sahaja. Pembangun tidak dapat melihat penaksiran anda.
+**Dua cara untuk guna:**
 
-> **Data tidak berkongsi antara versi online dan offline**, antara pelayar berbeza (Chrome vs Edge) atau antara peranti. Jika penaksiran seolah-olah "hilang", ia mungkin tersimpan di tempat lain. Untuk memindahkannya, gunakan **Eksport JSON** di tempat asal, kemudian **Import JSON** di tempat baharu.
+- **Online:** buka [aplikasi live](https://azlan729-source.github.io/hirarc-generator/). Anda sentiasa dapat versi terkini.
+- **Offline:** tekan **Code → Download ZIP**, ekstrak, kemudian buka `index.html`. Tak perlu internet, jadi sesuai untuk tapak yang tiada liputan.
 
-**Penafian:** Ini hanyalah alat bantuan. Penaksiran mesti disemak dan diluluskan oleh orang yang kompeten sebelum digunakan. Alat ini bukan nasihat undang-undang.
+**Simpan sebagai PDF:** tekan **Cetak / PDF**, pilih *Save as PDF*, dan tandakan **Background graphics** di bawah *More settings* supaya warna risiko keluar.
+
+> **Penaksiran "hilang"?** Data versi online dan offline disimpan berasingan. Begitu juga data dalam pelayar yang berbeza (contohnya Chrome dan Edge) dan dalam peranti yang berbeza. Untuk memindahkannya, gunakan **Eksport JSON** di tempat asal, kemudian **Import JSON** di tempat baharu.
+
+Data disimpan dalam pelayar tanpa kata laluan. Sesiapa yang menggunakan komputer, pelayar dan profil yang sama boleh melihatnya. Pada komputer yang dikongsi, eksport kerja anda dahulu, kemudian padamkannya daripada aplikasi.
+
+**Penafian:** Ini alat bantuan sahaja. Setiap penaksiran mesti disemak dan diluluskan oleh orang yang kompeten sebelum digunakan. Alat ini bukan nasihat undang-undang.
