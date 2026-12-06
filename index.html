@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="color-scheme" content="light">
   <meta name="description" content="Open-source HIRARC / JSA worksheet generator based on the DOSH Malaysia HIRARC 2008 guideline. Runs in your browser, no account, no server.">
   <title>HIRARC Generator</title>
@@ -47,7 +48,7 @@
       </div>
 
       <div class="appbar-meta">
-        <p class="save-status" id="save-status" role="status" aria-live="polite" data-state="idle"></p>
+        <p class="save-status" id="save-status" aria-live="off" data-state="idle"></p>
         <div class="lang-toggle" id="lang-toggle" role="group" aria-label="Language" data-i18n-aria="app.language">
           <button type="button" class="lang-btn" data-lang="en" aria-pressed="true" lang="en">EN</button>
           <button type="button" class="lang-btn" data-lang="ms" aria-pressed="false" lang="ms">BM</button>
@@ -98,21 +99,21 @@
           <label class="hdr-row hdr-row--company">
             <span class="hdr-label" data-i18n="header.company">Company &amp; project title</span>
             <span class="hdr-value">
-              <input type="text" id="hdr-company" data-header="company" placeholder="e.g. ABC Engineering Sdn Bhd / Warehouse extension project" data-i18n-placeholder="header.companyPh">
+              <input type="text" id="hdr-company" data-header="company" maxlength="500" placeholder="e.g. ABC Engineering Sdn Bhd / Warehouse extension project" data-i18n-placeholder="header.companyPh">
               <span class="print-value" data-print-for="header.company" aria-hidden="true"></span>
             </span>
           </label>
           <label class="hdr-row">
             <span class="hdr-label" data-i18n="header.department">Department / section</span>
             <span class="hdr-value">
-              <input type="text" id="hdr-department" data-header="department" placeholder="e.g. Maintenance" data-i18n-placeholder="header.departmentPh">
+              <input type="text" id="hdr-department" data-header="department" maxlength="500" placeholder="e.g. Maintenance" data-i18n-placeholder="header.departmentPh">
               <span class="print-value" data-print-for="header.department" aria-hidden="true"></span>
             </span>
           </label>
           <label class="hdr-row">
             <span class="hdr-label" data-i18n="header.location">Location</span>
             <span class="hdr-value">
-              <input type="text" id="hdr-location" data-header="location" placeholder="e.g. Plant 2, Pasir Gudang" data-i18n-placeholder="header.locationPh">
+              <input type="text" id="hdr-location" data-header="location" maxlength="500" placeholder="e.g. Plant 2, Pasir Gudang" data-i18n-placeholder="header.locationPh">
               <span class="print-value" data-print-for="header.location" aria-hidden="true"></span>
             </span>
           </label>
@@ -121,13 +122,13 @@
             <span class="hdr-value hdr-dates">
               <label class="hdr-date">
                 <span class="hdr-sublabel" data-i18n="header.assessmentDate">Assessment date</span>
-                <input type="date" id="hdr-assessmentDate" data-header="assessmentDate">
+                <input type="date" min="1900-01-01" max="2999-12-31" id="hdr-assessmentDate" data-header="assessmentDate">
                 <span class="print-value" data-print-for="header.assessmentDate" aria-hidden="true"></span>
               </label>
               <span class="hdr-date-sep" aria-hidden="true">/</span>
               <label class="hdr-date">
                 <span class="hdr-sublabel" data-i18n="header.reviewDate">Review date</span>
-                <input type="date" id="hdr-reviewDate" data-header="reviewDate">
+                <input type="date" min="1900-01-01" max="2999-12-31" id="hdr-reviewDate" data-header="reviewDate">
                 <span class="print-value" data-print-for="header.reviewDate" aria-hidden="true"></span>
               </label>
             </span>
@@ -135,7 +136,7 @@
           <label class="hdr-row">
             <span class="hdr-label" data-i18n="header.preparedBy">Prepared by</span>
             <span class="hdr-value">
-              <input type="text" id="hdr-preparedBy" data-header="preparedBy" placeholder="Name and position" data-i18n-placeholder="header.preparedByPh">
+              <input type="text" id="hdr-preparedBy" data-header="preparedBy" maxlength="500" placeholder="Name and position" data-i18n-placeholder="header.preparedByPh">
               <span class="print-value" data-print-for="header.preparedBy" aria-hidden="true"></span>
             </span>
           </label>
@@ -151,21 +152,21 @@
           <label class="hdr-row">
             <span class="hdr-label" data-i18n="header.name">Name</span>
             <span class="hdr-value">
-              <input type="text" id="hdr-approvedName" data-header="approvedName">
+              <input type="text" id="hdr-approvedName" data-header="approvedName" maxlength="500">
               <span class="print-value" data-print-for="header.approvedName" aria-hidden="true"></span>
             </span>
           </label>
           <label class="hdr-row">
             <span class="hdr-label" data-i18n="header.position">Position</span>
             <span class="hdr-value">
-              <input type="text" id="hdr-approvedPosition" data-header="approvedPosition">
+              <input type="text" id="hdr-approvedPosition" data-header="approvedPosition" maxlength="500">
               <span class="print-value" data-print-for="header.approvedPosition" aria-hidden="true"></span>
             </span>
           </label>
           <label class="hdr-row">
             <span class="hdr-label" data-i18n="header.approvedDate">Date</span>
             <span class="hdr-value">
-              <input type="date" id="hdr-approvedDate" data-header="approvedDate">
+              <input type="date" min="1900-01-01" max="2999-12-31" id="hdr-approvedDate" data-header="approvedDate">
               <span class="print-value" data-print-for="header.approvedDate" aria-hidden="true"></span>
             </span>
           </label>
@@ -174,7 +175,7 @@
         <!-- Far right: reference number -->
         <label class="hdr-ref">
           <span class="hdr-label" data-i18n="header.refNo">Reference no.</span>
-          <input type="text" id="hdr-refNo" data-header="refNo" placeholder="e.g. HIRARC-MNT-001" data-i18n-placeholder="header.refNoPh">
+          <input type="text" id="hdr-refNo" data-header="refNo" maxlength="500" placeholder="e.g. HIRARC-MNT-001" data-i18n-placeholder="header.refNoPh">
           <span class="print-value" data-print-for="header.refNo" aria-hidden="true"></span>
         </label>
 
@@ -182,7 +183,7 @@
         <label class="hdr-titlebar">
           <span class="hdr-title-prefix">HIRARC –</span>
           <span class="visually-hidden" data-i18n="header.title">Activity / work title</span>
-          <input type="text" id="hdr-title" data-header="title" placeholder="Activity / work title, e.g. Roof sheet replacement" data-i18n-placeholder="header.titlePh">
+          <input type="text" id="hdr-title" data-header="title" maxlength="500" placeholder="Activity / work title, e.g. Roof sheet replacement" data-i18n-placeholder="header.titlePh">
           <span class="print-value" data-print-for="header.title" aria-hidden="true"></span>
         </label>
       </form>
@@ -355,7 +356,7 @@
       <!-- JS renders category chips (tpl-category-chip) here; first chip = "All" -->
       <div class="chips" id="library-categories" role="group" aria-label="Filter by category" data-i18n-aria="library.categoryLabel"></div>
     </div>
-    <p class="dlg-hint"><span id="library-count"></span> <span data-i18n="library.hint">Pick a hazard to add it as a new row. You still need to rate L and S for your site.</span></p>
+    <p class="dlg-hint"><span id="library-count"></span> <span data-i18n="library.hint">Pick a hazard to add it as a new row. You still need to rate L and S for your site. Legal references are copied into Remarks: check that they apply to your site.</span></p>
     <ul class="hz-list" id="library-list"></ul>
     <p class="dlg-empty" id="library-empty" hidden data-i18n="library.empty">No hazards match your search. Try a shorter word or choose another category.</p>
   </dialog>
@@ -379,7 +380,7 @@
     </div>
   </dialog>
 
-  <!-- ============================== DIALOG: CONFIRM (optional, replaces window.confirm) ============================== -->
+  <!-- ============================== DIALOG: CONFIRM ============================== -->
   <dialog class="dlg dlg-confirm" id="dlg-confirm" aria-labelledby="confirm-title" aria-describedby="confirm-message">
     <form method="dialog" class="confirm-form">
       <h2 class="dlg-title" id="confirm-title" data-i18n="confirm.title">Are you sure?</h2>
@@ -406,14 +407,14 @@
         <span class="card-group" data-i18n="group.identification">Hazard identification</span>
         <label class="field">
           <span class="cell-label" data-i18n="col.activity">Work activity</span>
-          <textarea data-field="activity" rows="2"></textarea>
+          <textarea data-field="activity" maxlength="5000" rows="2"></textarea>
           <span class="print-value" data-print-for="activity" aria-hidden="true"></span>
         </label>
       </td>
       <td class="c-text c-hazard">
         <label class="field">
           <span class="cell-label" data-i18n="col.hazard">Hazard</span>
-          <textarea data-field="hazard" rows="2"></textarea>
+          <textarea data-field="hazard" maxlength="5000" rows="2"></textarea>
           <span class="print-value" data-print-for="hazard" aria-hidden="true"></span>
         </label>
       </td>
@@ -456,14 +457,14 @@
       <td class="c-text c-effect">
         <label class="field">
           <span class="cell-label" data-i18n="col.effect">Event and consequence</span>
-          <textarea data-field="effect" rows="2"></textarea>
+          <textarea data-field="effect" maxlength="5000" rows="2"></textarea>
           <span class="print-value" data-print-for="effect" aria-hidden="true"></span>
         </label>
       </td>
       <td class="c-text c-existing">
         <label class="field">
           <span class="cell-label" data-i18n="col.existingControls">Existing risk controls (if any)</span>
-          <textarea data-field="existingControls" rows="2"></textarea>
+          <textarea data-field="existingControls" maxlength="5000" rows="2"></textarea>
           <span class="print-value" data-print-for="existingControls" aria-hidden="true"></span>
         </label>
       </td>
@@ -473,7 +474,7 @@
         <span class="card-group" data-i18n="group.assessment">Risk assessment</span>
         <label class="field">
           <span class="cell-label" data-i18n="col.likelihoodJustification">Likelihood justification</span>
-          <textarea data-field="likelihoodJustification" rows="2"></textarea>
+          <textarea data-field="likelihoodJustification" maxlength="5000" rows="2"></textarea>
           <span class="print-value" data-print-for="likelihoodJustification" aria-hidden="true"></span>
         </label>
       </td>
@@ -509,27 +510,27 @@
         <div class="rec-list">
           <label class="field rec-field">
             <span class="rec-label" data-i18n="col.elimination" title="Remove the hazard completely" data-i18n-title="hint.elimination">Elimination</span>
-            <textarea data-field="recommended.elimination" rows="1"></textarea>
+            <textarea data-field="recommended.elimination" maxlength="5000" rows="1"></textarea>
             <span class="print-value" data-print-for="recommended.elimination" aria-hidden="true"></span>
           </label>
           <label class="field rec-field">
             <span class="rec-label" data-i18n="col.substitution" title="Replace with something less hazardous" data-i18n-title="hint.substitution">Substitution</span>
-            <textarea data-field="recommended.substitution" rows="1"></textarea>
+            <textarea data-field="recommended.substitution" maxlength="5000" rows="1"></textarea>
             <span class="print-value" data-print-for="recommended.substitution" aria-hidden="true"></span>
           </label>
           <label class="field rec-field">
             <span class="rec-label" data-i18n="col.engineering" title="Isolate people from the hazard" data-i18n-title="hint.engineering">Engineering</span>
-            <textarea data-field="recommended.engineering" rows="1"></textarea>
+            <textarea data-field="recommended.engineering" maxlength="5000" rows="1"></textarea>
             <span class="print-value" data-print-for="recommended.engineering" aria-hidden="true"></span>
           </label>
           <label class="field rec-field">
             <span class="rec-label" data-i18n="col.administrative" title="Change the way people work" data-i18n-title="hint.administrative">Administrative</span>
-            <textarea data-field="recommended.administrative" rows="1"></textarea>
+            <textarea data-field="recommended.administrative" maxlength="5000" rows="1"></textarea>
             <span class="print-value" data-print-for="recommended.administrative" aria-hidden="true"></span>
           </label>
           <label class="field rec-field">
             <span class="rec-label" data-i18n="col.ppe" title="Protect the worker with personal protective equipment" data-i18n-title="hint.ppe">PPE</span>
-            <textarea data-field="recommended.ppe" rows="1"></textarea>
+            <textarea data-field="recommended.ppe" maxlength="5000" rows="1"></textarea>
             <span class="print-value" data-print-for="recommended.ppe" aria-hidden="true"></span>
           </label>
         </div>
@@ -564,12 +565,12 @@
       <td class="c-picdue">
         <label class="field field-pic">
           <span class="cell-label" data-i18n="col.pic">Person in charge</span>
-          <textarea data-field="pic" rows="1"></textarea>
+          <textarea data-field="pic" maxlength="5000" rows="1"></textarea>
           <span class="print-value" data-print-for="pic" aria-hidden="true"></span>
         </label>
         <label class="field field-due">
           <span class="cell-label" data-i18n="col.dueDate">Due date</span>
-          <input type="date" data-field="dueDate">
+          <input type="date" min="1900-01-01" max="2999-12-31" data-field="dueDate">
           <span class="print-value" data-print-for="dueDate" aria-hidden="true"></span>
         </label>
       </td>
@@ -579,7 +580,7 @@
         <span class="card-group" data-i18n="group.remarks">Remarks</span>
         <label class="field">
           <span class="cell-label" data-i18n="col.remarks">Remarks</span>
-          <textarea data-field="remarks" rows="2"></textarea>
+          <textarea data-field="remarks" maxlength="5000" rows="2"></textarea>
           <span class="print-value" data-print-for="remarks" aria-hidden="true"></span>
         </label>
       </td>
@@ -653,41 +654,4 @@
   <script src="js/export.js"></script>
   <script src="js/app.js"></script>
 </body>
-<!--
-  i18n keys used in this file (119 unique). Elements inside <template> also carry keys:
-  apply i18n to every cloned node. Text keys set textContent; the others set attributes.
-
-  data-i18n (textContent):
-    app.skip, app.subtitle, app.title, col.actions, col.activity, col.administrative,
-    col.biological, col.chemical, col.classification, col.dueDate, col.effect, col.elimination,
-    col.engineering, col.ergonomic, col.existingControls, col.hazard, col.likelihood,
-    col.likelihoodJustification, col.no, col.physical, col.pic, col.picDue, col.ppe,
-    col.psychosocial, col.recommended, col.remarks, col.residualLikelihood, col.residualRisk,
-    col.residualSeverity, col.risk, col.severity, col.substitution, common.cancel,
-    common.confirmDelete, confirm.title, footer.disclaimer, footer.privacy, group.assessment,
-    group.control, group.identification, group.reassessment, group.remarks, header.approvedBy,
-    header.approvedDate, header.assessmentDate, header.company, header.department, header.heading,
-    header.location, header.name, header.position, header.preparedBy, header.refNo,
-    header.reviewDate, header.signature, header.signatureHint, header.title, legend.highRange,
-    legend.lowRange, legend.mediumRange, legend.note, level.high, level.low, level.medium,
-    library.add, library.empty, library.hint, library.searchLabel, library.title, matrix.axisCols,
-    matrix.axisRows, matrix.gridHeading, matrix.heading, matrix.hierarchyHeading, matrix.intro,
-    matrix.levelsHeading, matrix.likelihoodHeading, matrix.severityHeading, print.basis, row.label,
-    saved.current, saved.empty, saved.hint, saved.new, saved.title, saved.updated,
-    sheet.addFromLibrary, sheet.addRow, sheet.emptyText, sheet.emptyTitle, sheet.heading,
-    sheet.rows, toolbar.exportCsv, toolbar.exportJson, toolbar.importJson, toolbar.new,
-    toolbar.print, toolbar.saved
-
-  data-i18n-placeholder (placeholder attribute):
-    header.companyPh, header.departmentPh, header.locationPh, header.preparedByPh, header.refNoPh,
-    header.titlePh, library.searchPh
-
-  data-i18n-title (title attribute):
-    common.close, hint.administrative, hint.elimination, hint.engineering, hint.ppe,
-    hint.substitution, row.delete, row.down, row.duplicate, row.up, saved.delete
-
-  data-i18n-aria (aria-label attribute):
-    app.language, common.close, library.categoryLabel, row.delete, row.down, row.duplicate, row.up,
-    saved.delete, toolbar.label
--->
 </html>

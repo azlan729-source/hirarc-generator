@@ -290,6 +290,80 @@ var HirarcLogicTests = (function () {
       eq(store.list(), [], "corrupt storage gives empty list");
     });
 
+    // In-memory Storage with key()/length, like window.localStorage.
+    function memStorage() {
+      var mem = Object.create(null);
+      return {
+        mem: mem,
+        get length() { return Object.keys(mem).length; },
+        key: function (i) { return Object.keys(mem)[i] || null; },
+        getItem: function (k) { return k in mem ? mem[k] : null; },
+        setItem: function (k, v) { mem[k] = String(v); },
+        removeItem: function (k) { delete mem[k]; }
+      };
+    }
+
+    test("storage: save/remove change only the target entry; other raw entries pass through untouched", function () {
+      var fake = memStorage();
+      var newer = { schemaVersion: 2, id: "from-a-newer-version", futureField: { x: [1, 2] } };
+      var junk = "not an assessment";
+      fake.setItem(S.KEYS.assessments, JSON.stringify({ "from-a-newer-version": newer, junk: junk }));
+      var store = S.createStore(function () { return fake; });
+      eq(store.list(), [], "invalid entries are not listed");
+      var a = sample();
+      ok(store.save(a).ok, "save ok");
+      var raw = JSON.parse(fake.getItem(S.KEYS.assessments));
+      eq(raw["from-a-newer-version"], newer, "schemaVersion 2 entry kept byte-for-byte");
+      eq(raw.junk, junk, "junk entry kept");
+      eq(S.normalize(raw[a.id]).assessment, S.normalize(a).assessment, "target written");
+      ok(store.hasKey("from-a-newer-version") && !store.has("from-a-newer-version"), "hasKey sees raw entries");
+      ok(store.remove(a.id).ok, "remove ok");
+      raw = JSON.parse(fake.getItem(S.KEYS.assessments));
+      eq(Object.keys(raw).sort(), ["from-a-newer-version", "junk"], "only the target was removed");
+      eq(raw["from-a-newer-version"], newer, "still untouched after remove");
+    });
+
+    test("storage: unreadable stored JSON is backed up once, never overwritten, write refused", function () {
+      var fake = memStorage();
+      var blob = "{\"half-written\": {\"schemaVersion\": 1,";
+      fake.setItem(S.KEYS.assessments, blob);
+      var store = S.createStore(function () { return fake; });
+      eq(store.health(), "corrupt");
+      var res = store.save(sample());
+      eq(res.ok, false, "save refused");
+      eq(res.error, "corrupt");
+      ok(typeof res.backupKey === "string" && res.backupKey.indexOf("hirarc.assessments.v1.corrupt-") === 0, "backup key " + res.backupKey);
+      eq(fake.getItem(res.backupKey), blob, "backup holds the raw blob");
+      eq(fake.getItem(S.KEYS.assessments), blob, "original not overwritten");
+      var again = store.remove("anything");
+      eq(again.ok, false, "remove refused");
+      eq(again.backupKey, res.backupKey, "same backup reused");
+      // A fresh store (page reload) finds the existing backup instead of copying again.
+      var store2 = S.createStore(function () { return fake; });
+      eq(store2.save(sample()).backupKey, res.backupKey, "no second copy after reload");
+      var backups = Object.keys(fake.mem).filter(function (k) { return k.indexOf("hirarc.assessments.v1.corrupt-") === 0; });
+      eq(backups.length, 1, "exactly one backup");
+      eq(fake.getItem(S.KEYS.assessments), blob, "still not overwritten");
+      // A stored value that parses but is not an object map is treated the same way.
+      fake.setItem(S.KEYS.assessments, "[1,2]");
+      eq(store.save(sample()).error, "corrupt", "array blob refused");
+      eq(fake.getItem(S.KEYS.assessments), "[1,2]");
+    });
+
+    test("validate: __proto__ in imported JSON text does not pollute prototypes", function () {
+      var a = sample();
+      var json = JSON.stringify(a);
+      var text = "{\"schemaVersion\":1,\"__proto__\":{\"polluted\":true}," + json.slice(1).replace(/^"schemaVersion":1,/, "");
+      ok(text.indexOf("\"__proto__\":{\"polluted\":true}") !== -1, "payload has own __proto__ key");
+      var res = S.parseImport(text);
+      ok(res.ok, "imports: " + res.error);
+      ok(!({}).polluted, "Object.prototype not polluted");
+      ok(!Object.prototype.hasOwnProperty.call(res.assessment, "polluted"), "no own polluted");
+      ok(!res.assessment.polluted, "no inherited polluted");
+      ok(!Object.prototype.hasOwnProperty.call(res.assessment, "__proto__"), "no own __proto__");
+      eq(res.assessment.rows.length, a.rows.length);
+    });
+
     test("storage: rowHasContent and duplicateRow", function () {
       var r = S.emptyRow();
       eq(S.rowHasContent(r), false);
@@ -335,7 +409,7 @@ var HirarcLogicTests = (function () {
     test("export: CSV document structure (BOM, CRLF, header block, BM text)", function () {
       var a = sample();
       var csv = X.buildCsv(a, "ms");
-      eq(csv.charAt(0), "﻿", "BOM");
+      eq(csv.charAt(0), "\uFEFF", "BOM");
       ok(/\r\n$/.test(csv), "ends with CRLF");
       var outside = csv.replace(/"(?:[^"]|"")*"/g, "");
       ok(!/(^|[^\r])\n/.test(outside), "record separators are CRLF");
@@ -368,7 +442,7 @@ var HirarcLogicTests = (function () {
       var back = S.parseImport(json);
       ok(back.ok, "parsed");
       eq(back.assessment, a);
-      var withBom = S.parseImport("﻿" + json);
+      var withBom = S.parseImport("\uFEFF" + json);
       eq(withBom.assessment, a, "BOM tolerated");
     });
 

@@ -43,7 +43,8 @@
   // ------------------------------------------------------------------ state
   var store = Store.createStore(function () { return window.localStorage; });
   var current = null;          // the open assessment
-  var persisted = false;       // has the open assessment been written at least once?
+  var persisted = false;       // is the open assessment in storage (written or loaded)?
+  var conflictElsewhere = false; // changed/deleted in another tab while edited here: do not save until edited again
   var storageErrorShown = false;
   var statusState = "idle";
   var libState = { category: "", query: "" };
@@ -84,10 +85,11 @@
 
   // ------------------------------------------------------------------ toast + status
   var toastTimer = null;
+  // #toast is the only live region (polite); unhide it before setting text so the change is announced.
   function toast(message, tone) {
-    el.toast.textContent = message;
     if (tone) el.toast.setAttribute("data-tone", tone); else el.toast.removeAttribute("data-tone");
     el.toast.hidden = false;
+    el.toast.textContent = message;
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { el.toast.hidden = true; }, TOAST_MS);
   }
@@ -99,8 +101,16 @@
   }
 
   // ------------------------------------------------------------------ persistence
+  // Error toast text for a failed store write.
+  function storageMessage(res) {
+    if (res && res.error === "corrupt") return t(res.backupKey ? "toast.storageCorrupt" : "toast.storageCorruptNoBackup");
+    return t("toast.storageError");
+  }
+
+  // Write the open assessment now. Returns the store result ({ ok, error }).
   function saveNow() {
-    if (!current) return;
+    if (!current) return { ok: true };
+    if (conflictElsewhere) { setStatus("error"); return { ok: false, error: "conflictElsewhere" }; }
     current.updatedAt = new Date().toISOString();
     var res = store.save(current);
     if (res.ok) {
@@ -111,12 +121,34 @@
       updateSavedCount();
     } else {
       setStatus("error");
-      if (!storageErrorShown) { storageErrorShown = true; toast(t("toast.storageError"), "error"); }
+      if (!storageErrorShown) { storageErrorShown = true; toast(storageMessage(res), "error"); }
     }
+    return res;
   }
   var autosave = Store.debounce(saveNow, AUTOSAVE_MS);
-  function changed() { setStatus("saving"); autosave(); }
-  function flushSave() { autosave.flush(); }
+  function changed() { conflictElsewhere = false; setStatus("saving"); autosave(); }
+
+  // Save pending changes now (or retry a failed save). Returns { ok } for the open assessment.
+  function flushSave() {
+    if (autosave.pending()) return autosave.flush();
+    if (conflictElsewhere) return { ok: false, error: "conflictElsewhere" };
+    if (statusState === "error") return saveNow();
+    return { ok: true };
+  }
+
+  function assessmentHasContent(a) {
+    if (!a) return false;
+    var head = Store.HEADER_KEYS.some(function (k) { return String(a.header[k] || "").trim() !== ""; });
+    return head || a.rows.some(Store.rowHasContent);
+  }
+
+  // Resolves true when it is fine to replace the open assessment: it saved, it is empty,
+  // or the user chose to continue without saving.
+  function leaveCurrent() {
+    var res = flushSave();
+    if ((res && res.ok) || !assessmentHasContent(current)) return Promise.resolve(true);
+    return confirmDialog(t("confirm.unsavedLeave"), t("confirm.continueAnyway"));
+  }
 
   function updateSavedCount() {
     var n = store.list().length;
@@ -133,9 +165,20 @@
   function renderHeader() {
     Store.HEADER_KEYS.forEach(function (key) {
       var input = el.form.querySelector('[data-header="' + key + '"]');
-      if (input) input.value = current.header[key] || "";
+      if (input) { input.value = current.header[key] || ""; input.removeAttribute("aria-invalid"); }
       syncHeaderMirror(key);
     });
+  }
+
+  // Date inputs: a partly typed or out-of-range date is flagged (aria-invalid) and the last
+  // valid value is kept in the model. Returns the clean value, or null when invalid.
+  function readDate(input) {
+    var v = input.value;
+    var clean = Store.cleanDate(v);
+    var invalid = (input.validity && !input.validity.valid) || (v !== "" && clean === "");
+    if (invalid) { input.setAttribute("aria-invalid", "true"); return null; }
+    input.removeAttribute("aria-invalid");
+    return clean;
   }
 
   function onHeaderInput(e) {
@@ -143,8 +186,8 @@
     if (!key || Store.HEADER_KEYS.indexOf(key) === -1) return;
     var max = Store.LIMITS.headerText;
     var v = e.target.value;
-    if (Store.HEADER_DATES.indexOf(key) !== -1) v = Store.cleanDate(v);
-    else if (v.length > max) v = v.slice(0, max);
+    if (Store.HEADER_DATES.indexOf(key) !== -1) { v = readDate(e.target); if (v === null) return; }
+    else if (v.length > max) { v = v.slice(0, max); e.target.value = v; }
     if (current.header[key] === v) return;
     current.header[key] = v;
     syncHeaderMirror(key);
@@ -194,6 +237,7 @@
       if (ctl) {
         if (ROW_PATHS[path] === "check") ctl.checked = !!v;
         else ctl.value = (v === null || v === undefined) ? "" : String(v);
+        if (ROW_PATHS[path] === "date") ctl.removeAttribute("aria-invalid");
       }
       syncRowMirror(tr, row, path);
     });
@@ -244,7 +288,7 @@
     var kind = ROW_PATHS[path], value;
     if (kind === "check") value = !!target.checked;
     else if (kind === "rating") value = Store.cleanRating(target.value);
-    else if (kind === "date") value = Store.cleanDate(target.value);
+    else if (kind === "date") { value = readDate(target); if (value === null) return; }
     else {
       value = target.value;
       if (value.length > Store.LIMITS.cellText) { value = value.slice(0, Store.LIMITS.cellText); target.value = value; }
@@ -463,7 +507,7 @@
   // opener: the control to refocus on close (buttons are not focused by click in every browser).
   function openDialog(dlg, opener) {
     openers.set(dlg, opener || document.activeElement);
-    if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", "");
+    dlg.showModal(); // <dialog> is required (all supported browsers have it)
   }
 
   function restoreFocus(dlg) {
@@ -506,7 +550,7 @@
 
   function fold(s) {
     s = String(s || "").toLowerCase();
-    return s.normalize ? s.normalize("NFKD").replace(/[̀-ͯ]/g, "") : s;
+    return s.normalize ? s.normalize("NFKD").replace(/[\u0300-\u036f]/g, "") : s;
   }
 
   // Search text covers both languages so either works.
@@ -617,19 +661,33 @@
     (first || $("btn-saved-new")).focus();
   }
 
-  function openAssessment(a) {
-    flushSave();
+  // Replace the open assessment without saving it first (callers decide).
+  function switchTo(a) {
+    autosave.cancel();
     current = a;
     persisted = store.has(a.id);
+    conflictElsewhere = false;
+    storageErrorShown = false;
     focusedRowId = null;
     store.setCurrentId(a.id);
     renderAll();
     setStatus("idle");
   }
 
+  // Used by New / Open: saves the open assessment first and asks before leaving unsaved work.
+  // Resolves true when the assessment was opened.
+  function openAssessment(a) {
+    return leaveCurrent().then(function (yes) {
+      if (yes) switchTo(a);
+      return yes;
+    });
+  }
+
   function newAssessment() {
-    openAssessment(Store.emptyAssessment());
-    toast(t("toast.newAssessment"), "success");
+    return openAssessment(Store.emptyAssessment()).then(function (yes) {
+      if (yes) toast(t("toast.newAssessment"), "success");
+      return yes;
+    });
   }
 
   function onSavedClick(e) {
@@ -641,18 +699,22 @@
     var a = store.get(id);
     if (!a) { renderSaved(); return; }
     if (btn.getAttribute("data-action") === "open") {
-      if (id !== current.id) { openAssessment(a); toast(t("toast.opened"), "success"); }
-      closeDialog(el.dlgSaved, true);
-      $("hdr-title").focus();
+      var go = id === current.id ? Promise.resolve(true) : openAssessment(a);
+      go.then(function (yes) {
+        if (!yes) return;
+        if (id !== current.id || a === current) toast(t("toast.opened"), "success");
+        closeDialog(el.dlgSaved, true);
+        $("hdr-title").focus();
+      });
     } else if (btn.getAttribute("data-action") === "delete") {
       confirmDialog(t("confirm.deleteAssessment", { title: displayTitle(a) })).then(function (yes) {
         if (!yes) { btn.focus(); return; }
-        autosave.cancel();
+        if (id === current.id) autosave.cancel();
         var res = store.remove(id);
-        if (!res.ok) { toast(t("toast.storageError"), "error"); return; }
+        if (!res.ok) { toast(storageMessage(res), "error"); return; }
         if (id === current.id) {
           var rest = store.list();
-          openAssessment(rest.length ? rest[0] : Store.emptyAssessment());
+          switchTo(rest.length ? rest[0] : Store.emptyAssessment()); // deliberate delete: no save guard
         }
         renderSaved();
         updateSavedCount();
@@ -703,7 +765,7 @@
     });
   }
 
-  var IMPORT_ERRORS = { tooLarge: "toast.importTooLarge", tooManyRows: "toast.importTooLarge",
+  var IMPORT_ERRORS = { tooLarge: "toast.importTooLarge", tooManyRows: "toast.importTooManyRows",
     schemaVersion: "toast.importVersion" };
 
   function onImportFile() {
@@ -715,17 +777,22 @@
       var res = Store.parseImport(text);
       if (!res.ok) { toast(t(IMPORT_ERRORS[res.error] || "toast.importInvalid"), "error"); return; }
       var a = res.assessment;
-      flushSave();
-      // Never silently overwrite an existing assessment.
-      while (store.has(a.id) || a.id === current.id) a.id = Store.newId();
-      var saved = store.save(a);
-      openAssessment(a);
-      if (!saved.ok) { setStatus("error"); toast(t("toast.storageError"), "error"); return; }
-      persisted = true;
-      store.setCurrentId(a.id);
-      updateSavedCount();
-      setStatus("saved");
-      toast(t("toast.importOk"), "success");
+      return leaveCurrent().then(function (yes) {
+        if (!yes) return;
+        // Never silently overwrite an existing assessment (readable or not).
+        while (store.hasKey(a.id) || a.id === current.id) a.id = Store.newId();
+        var saved = store.save(a);
+        switchTo(a);
+        if (!saved.ok) {
+          setStatus("error");
+          storageErrorShown = true;
+          toast(storageMessage(saved), "error");
+          return;
+        }
+        persisted = true;
+        setStatus("saved");
+        toast(t("toast.importOk"), "success");
+      });
     }, function () {
       toast(t("toast.importRead"), "error");
     });
@@ -758,6 +825,47 @@
     setStatus(statusState);
   }
 
+  // ------------------------------------------------------------------ other tabs
+  // Another tab wrote the assessments key (or cleared storage). Refresh the list; if the open
+  // assessment changed or was deleted there, reload it when there are no local edits, otherwise
+  // keep the local edits unsaved until the user edits again. A deleted assessment is never
+  // written back without a new edit.
+  function onStorageEvent(e) {
+    if (e.key !== null && e.key !== Store.KEYS.assessments) return;
+    updateSavedCount();
+    if (el.dlgSaved.open) renderSaved();
+    if (!current || !persisted || conflictElsewhere) return;
+    if (store.health() === "corrupt") return; // the next save backs it up and warns
+    var local = autosave.pending() || statusState === "error";
+    var stored = store.get(current.id);
+    if (!store.hasKey(current.id)) {
+      if (local) {
+        autosave.cancel();
+        conflictElsewhere = true;
+        setStatus("error");
+        toast(t("toast.deletedElsewhereKept"), "error");
+      } else {
+        var rest = store.list();
+        switchTo(rest.length ? rest[0] : Store.emptyAssessment());
+        toast(t("toast.deletedElsewhere"));
+      }
+    } else if (!stored || stored.updatedAt !== current.updatedAt) {
+      if (local || !stored) {
+        autosave.cancel();
+        conflictElsewhere = true;
+        setStatus("error");
+        toast(t("toast.changedElsewhereKept"), "error");
+      } else {
+        switchTo(stored);
+        setStatus("saved");
+        toast(t("toast.changedElsewhere"));
+      }
+    } else {
+      return;
+    }
+    if (el.dlgSaved.open) renderSaved();
+  }
+
   // ------------------------------------------------------------------ render + init
   function renderAll() {
     renderHeader();
@@ -776,9 +884,11 @@
     el.form.addEventListener("submit", function (e) { e.preventDefault(); });
     el.form.addEventListener("input", onHeaderInput);
     el.form.addEventListener("change", onHeaderInput);
+    el.form.addEventListener("focusout", onHeaderInput); // a partly typed date fires no input/change
 
     el.rows.addEventListener("input", onRowInput);
     el.rows.addEventListener("change", onRowInput);
+    el.rows.addEventListener("focusout", onRowInput); // a partly typed date fires no input/change
     el.rows.addEventListener("click", onRowClick);
     el.rows.addEventListener("focusin", function (e) {
       var tr = e.target.closest("tr.ws-row");
@@ -788,7 +898,9 @@
 
     $("btn-add-row").addEventListener("click", addBlankRow);
     $("btn-add-from-library").addEventListener("click", openLibrary);
-    $("btn-new").addEventListener("click", function () { newAssessment(); $("hdr-title").focus(); });
+    $("btn-new").addEventListener("click", function () {
+      newAssessment().then(function (yes) { if (yes) $("hdr-title").focus(); });
+    });
     $("btn-saved").addEventListener("click", openSaved);
     $("btn-print").addEventListener("click", printSheet);
     $("btn-export-csv").addEventListener("click", function () { exportFile("csv"); });
@@ -824,9 +936,11 @@
     // Saved dialog.
     $("btn-saved-close").addEventListener("click", function () { closeDialog(el.dlgSaved); });
     $("btn-saved-new").addEventListener("click", function () {
-      closeDialog(el.dlgSaved, true);
-      newAssessment();
-      $("hdr-title").focus();
+      newAssessment().then(function (yes) {
+        if (!yes) return;
+        closeDialog(el.dlgSaved, true);
+        $("hdr-title").focus();
+      });
     });
     el.savedList.addEventListener("click", onSavedClick);
 
@@ -847,6 +961,7 @@
     document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") flushSave(); });
     window.addEventListener("pagehide", flushSave);
     window.addEventListener("beforeprint", refreshMirrors);
+    window.addEventListener("storage", onStorageEvent);
   }
 
   function init() {

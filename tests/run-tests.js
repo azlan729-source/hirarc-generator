@@ -45,21 +45,43 @@ extra("i18n: every data-i18n* key in index.html exists in en and ms", function (
   if (missing.length) throw new Error("missing keys: " + missing.join(", "));
 });
 
-extra("i18n: every t(\"...\") key used in js/app.js exists", function () {
-  var src = fs.readFileSync(path.join(root, "js", "app.js"), "utf8");
-  var re = /\bt\("([a-zA-Z]+\.[a-zA-Z.]+)"/g;
-  var missing = [], m;
-  while ((m = re.exec(src))) {
-    if (!Object.prototype.hasOwnProperty.call(deps.i18n.dict.en, m[1])) missing.push(m[1]);
-  }
+// Any string literal that looks like an i18n key ("<known prefix>.<name>") in app.js / export.js,
+// including keys passed through variables (IMPORT_ERRORS, ternaries), must exist in en AND ms.
+extra("i18n: every key literal used in js/app.js and js/export.js exists in en and ms", function () {
+  var en = deps.i18n.dict.en, ms = deps.i18n.dict.ms;
+  var prefixes = {};
+  Object.keys(en).forEach(function (k) { prefixes[k.split(".")[0]] = true; });
+  var missing = [], seen = 0;
+  ["app.js", "export.js"].forEach(function (f) {
+    var src = fs.readFileSync(path.join(root, "js", f), "utf8");
+    var re = /"([a-zA-Z]+)\.([a-zA-Z][a-zA-Z.]*)"/g, m;
+    while ((m = re.exec(src))) {
+      if (!prefixes[m[1]]) continue;
+      var key = m[1] + "." + m[2];
+      seen++;
+      if (!Object.prototype.hasOwnProperty.call(en, key)) missing.push(f + " en:" + key);
+      if (!Object.prototype.hasOwnProperty.call(ms, key)) missing.push(f + " ms:" + key);
+    }
+  });
+  if (seen < 40) throw new Error("only " + seen + " key literals found");
   if (missing.length) throw new Error("missing keys: " + missing.join(", "));
 });
 
-extra("repo: no innerHTML / eval / external URLs in js", function () {
-  ["i18n.js", "risk.js", "storage.js", "export.js", "app.js"].forEach(function (f) {
-    var src = fs.readFileSync(path.join(root, "js", f), "utf8");
+// No unsafe DOM/eval APIs or external URLs anywhere the browser loads.
+extra("repo: no innerHTML / eval / external URLs in js, js/data and index.html", function () {
+  var files = ["i18n.js", "risk.js", "storage.js", "export.js", "app.js"].map(function (f) { return path.join("js", f); });
+  fs.readdirSync(path.join(root, "js", "data")).forEach(function (f) {
+    if (/\.js$/.test(f)) files.push(path.join("js", "data", f));
+  });
+  files.push("index.html");
+  if (files.length < 8) throw new Error("expected js/data/*.js files");
+  files.forEach(function (f) {
+    var src = fs.readFileSync(path.join(root, f), "utf8");
     if (/\.innerHTML|outerHTML|insertAdjacentHTML|\beval\(|new Function\(|document\.write/.test(src)) throw new Error(f + " uses an unsafe DOM/eval API");
-    if (/https?:\/\//.test(src)) throw new Error(f + " contains an external URL");
+    var urls = src.match(/(?:https?:)?\/\/[A-Za-z0-9.-]+\.[A-Za-z]{2,}[^\s"'<>)]*/g) || [];
+    var bad = urls.filter(function (u) { return u !== "http://www.w3.org/2000/svg"; });
+    if (/\.js$/.test(f)) bad = bad.filter(function (u) { return /^https?:/.test(u); }); // "//" comments are not URLs
+    if (bad.length) throw new Error(f + " contains an external URL: " + bad[0]);
   });
 });
 

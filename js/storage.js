@@ -8,7 +8,8 @@ var HirarcStorage = (function () {
   "use strict";
 
   var SCHEMA_VERSION = 1;
-  var KEYS = { assessments: "hirarc.assessments.v1", currentId: "hirarc.currentId" };
+  var KEYS = { assessments: "hirarc.assessments.v1", currentId: "hirarc.currentId",
+    corruptPrefix: "hirarc.assessments.v1.corrupt-" };
   var LIMITS = {
     rows: 500,            // max rows per assessment
     headerText: 500,      // max chars per header field
@@ -151,7 +152,7 @@ var HirarcStorage = (function () {
     if (typeof text !== "string") return { ok: false, error: "parse" };
     if (text.length > LIMITS.importBytes) return { ok: false, error: "tooLarge" };
     var data;
-    try { data = JSON.parse(text.replace(/^﻿/, "")); } catch (e) { return { ok: false, error: "parse" }; }
+    try { data = JSON.parse(text.replace(/^\uFEFF/, "")); } catch (e) { return { ok: false, error: "parse" }; }
     return normalize(data);
   }
 
@@ -184,29 +185,75 @@ var HirarcStorage = (function () {
       try { return getStorage(); } catch (e) { return null; }
     }
 
-    // Map id -> normalised assessment (invalid entries are skipped).
+    /*
+     * Read the raw stored map without normalising it.
+     * { state: "empty" } | { state: "data", data } | { state: "corrupt", raw } | { state: "unavailable" }.
+     * A value that does not parse to a plain object counts as corrupt.
+     */
+    function readRaw() {
+      var s = storage();
+      if (!s) return { state: "unavailable" };
+      var raw;
+      try { raw = s.getItem(KEYS.assessments); } catch (e) { return { state: "unavailable" }; }
+      if (raw === null || raw === undefined || raw === "") return { state: "empty" };
+      var data;
+      try { data = JSON.parse(raw); } catch (e) { return { state: "corrupt", raw: raw }; }
+      if (!isPlainObject(data)) return { state: "corrupt", raw: raw };
+      return { state: "data", data: data };
+    }
+
+    // Map id -> normalised assessment, for display (invalid or other-version entries are skipped).
     function loadAll() {
       var map = Object.create(null);
-      var s = storage();
-      if (!s) return map;
-      var raw;
-      try { raw = s.getItem(KEYS.assessments); } catch (e) { return map; }
-      if (!raw) return map;
-      var data;
-      try { data = JSON.parse(raw); } catch (e) { return map; }
-      if (!isPlainObject(data)) return map;
-      Object.keys(data).forEach(function (k) {
-        var res = normalize(data[k]);
+      var r = readRaw();
+      if (r.state !== "data") return map;
+      Object.keys(r.data).forEach(function (k) {
+        var res = normalize(r.data[k]);
         if (res.ok && !map[res.assessment.id]) map[res.assessment.id] = res.assessment;
       });
       return map;
     }
 
-    function writeAll(map) {
-      var s = storage();
-      if (!s) return { ok: false, error: "unavailable" };
+    // An existing backup key that already holds exactly this blob, or null.
+    function findBackup(s, raw) {
       try {
-        s.setItem(KEYS.assessments, JSON.stringify(map));
+        if (typeof s.key !== "function" || typeof s.length !== "number") return null;
+        for (var i = 0; i < s.length; i++) {
+          var k = s.key(i);
+          if (k && k.indexOf(KEYS.corruptPrefix) === 0 && s.getItem(k) === raw) return k;
+        }
+      } catch (e) { /* ignore */ }
+      return null;
+    }
+
+    // Copy an unreadable blob to a backup key, once per distinct blob. Returns the key or null.
+    var backedUp = { raw: null, key: null };
+    function backupCorrupt(raw) {
+      if (backedUp.raw === raw) return backedUp.key;
+      var s = storage();
+      if (!s) return null;
+      var key = findBackup(s, raw);
+      if (!key) {
+        key = KEYS.corruptPrefix + new Date().toISOString().replace(/[:.]/g, "-");
+        try { s.setItem(key, raw); } catch (e) { return null; }
+      }
+      backedUp = { raw: raw, key: key };
+      return key;
+    }
+
+    /*
+     * Change one entry of the stored map in place; every other entry (even one that does not
+     * normalise, e.g. a newer schemaVersion) is written back untouched. An unreadable blob is
+     * never overwritten: it is backed up and the write is refused.
+     */
+    function update(fn) {
+      var r = readRaw();
+      if (r.state === "unavailable") return { ok: false, error: "unavailable" };
+      if (r.state === "corrupt") return { ok: false, error: "corrupt", backupKey: backupCorrupt(r.raw) };
+      var data = r.state === "data" ? r.data : {};
+      fn(data);
+      try {
+        storage().setItem(KEYS.assessments, JSON.stringify(data));
         return { ok: true };
       } catch (e) {
         return { ok: false, error: (e && e.name) || "error" };
@@ -214,16 +261,21 @@ var HirarcStorage = (function () {
     }
 
     function save(assessment) {
-      var map = loadAll();
-      map[assessment.id] = assessment;
-      return writeAll(map);
+      return update(function (data) { data[assessment.id] = assessment; });
     }
 
     function remove(id) {
-      var map = loadAll();
-      delete map[id];
-      return writeAll(map);
+      return update(function (data) { delete data[id]; });
     }
+
+    // True when any raw entry (valid or not) is stored under this key.
+    function hasKey(id) {
+      var r = readRaw();
+      return r.state === "data" && hasOwn(r.data, id);
+    }
+
+    // "corrupt" when the stored blob cannot be read (and would not be overwritten), else "ok".
+    function health() { return readRaw().state === "corrupt" ? "corrupt" : "ok"; }
 
     function get(id) {
       var map = loadAll();
@@ -255,7 +307,7 @@ var HirarcStorage = (function () {
       try { s.setItem(KEYS.currentId, id); return { ok: true }; } catch (e) { return { ok: false, error: (e && e.name) || "error" }; }
     }
 
-    return { loadAll: loadAll, save: save, remove: remove, get: get, has: has, list: list,
+    return { loadAll: loadAll, save: save, remove: remove, get: get, has: has, hasKey: hasKey, health: health, list: list,
       getCurrentId: getCurrentId, setCurrentId: setCurrentId };
   }
 
@@ -267,7 +319,8 @@ var HirarcStorage = (function () {
       if (timer) clearTimeout(timer);
       timer = setTimeout(run, wait);
     }
-    trigger.flush = function () { if (timer) { clearTimeout(timer); run(); } };
+    // flush() runs fn now when a call is pending and returns its result (undefined otherwise).
+    trigger.flush = function () { if (timer) { clearTimeout(timer); timer = null; return fn(); } return undefined; };
     trigger.cancel = function () { if (timer) { clearTimeout(timer); timer = null; } };
     trigger.pending = function () { return timer !== null; };
     return trigger;

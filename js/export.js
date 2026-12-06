@@ -11,7 +11,7 @@ var HirarcExport = (function () {
   var Risk = (typeof HirarcRisk !== "undefined") ? HirarcRisk : nodeReq("./risk.js");
   var Storage = (typeof HirarcStorage !== "undefined") ? HirarcStorage : nodeReq("./storage.js");
 
-  var BOM = "﻿";
+  var BOM = "\uFEFF";
   var CRLF = "\r\n";
 
   // "YYYY-MM-DD" -> "DD/MM/YYYY" (string split, no Date parsing so no timezone shift); "" if invalid.
@@ -117,7 +117,7 @@ var HirarcExport = (function () {
   function slug(text) {
     var s = String(text || "");
     if (s.normalize) s = s.normalize("NFKD");
-    s = s.replace(/[̀-ͯ]/g, "").toLowerCase()
+    s = s.replace(/[\u0300-\u036f]/g, "").toLowerCase()
       .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
     if (s.length > 60) s = s.slice(0, 60).replace(/-+$/, "");
     return s;
