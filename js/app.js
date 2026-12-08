@@ -6,7 +6,11 @@
 (function () {
   "use strict";
 
-  var I18n = HirarcI18n, Risk = HirarcRisk, Store = HirarcStorage, Exp = HirarcExport;
+  var I18n = HirarcI18n, Risk = HirarcRisk, Store = HirarcStorage, Exp = HirarcExport, Xlsx = HirarcXlsx;
+
+  // In-app browsers (LinkedIn, Facebook, Instagram, TikTok, Android WebView...) usually block downloads and print.
+  var IN_APP = /LinkedInApp|FBAN|FBAV|FB_IAB|Instagram|Line\/|Twitter|TikTok|musical_ly|BytedanceWebview|Snapchat|; wv\)/i
+    .test((typeof navigator !== "undefined" && navigator.userAgent) || "");
   var MATRIX = HIRARC_MATRIX, HAZARDS = HIRARC_HAZARDS;
   var t = function (key, vars) { return I18n.t(key, vars); };
 
@@ -754,7 +758,11 @@
     flushSave();
     try {
       var name, text, mime;
-      if (kind === "csv") {
+      if (kind === "xlsx") {
+        text = Xlsx.buildXlsx(current, I18n.getLang());
+        name = Exp.fileName(current, "xlsx");
+        mime = Xlsx.MIME;
+      } else if (kind === "csv") {
         text = Exp.buildCsv(current, I18n.getLang());
         name = Exp.fileName(current, "csv");
         mime = "text/csv;charset=utf-8";
@@ -764,7 +772,8 @@
         mime = "application/json;charset=utf-8";
       }
       Exp.download(text, name, mime);
-      toast(t("toast.exported", { file: name }), "success");
+      if (IN_APP) toast(t("toast.inAppExport", { file: name }), "error");
+      else toast(t("toast.exported", { file: name }), "success");
     } catch (err) {
       toast(t("toast.exportError"), "error");
     }
@@ -918,6 +927,11 @@
     });
     $("btn-saved").addEventListener("click", openSaved);
     $("btn-print").addEventListener("click", printSheet);
+    $("btn-export-xlsx").addEventListener("click", function () { exportFile("xlsx"); });
+    if (IN_APP) {
+      $("inapp-note").hidden = false;
+      $("inapp-close").addEventListener("click", function () { $("inapp-note").hidden = true; });
+    }
     $("btn-export-csv").addEventListener("click", function () { exportFile("csv"); });
     $("btn-export-json").addEventListener("click", function () { exportFile("json"); });
     $("btn-import-json").addEventListener("click", function () { el.fileImport.value = ""; el.fileImport.click(); });

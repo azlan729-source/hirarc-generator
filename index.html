@@ -70,6 +70,10 @@
         <svg class="icon" aria-hidden="true"><use href="#i-print"/></svg>
         <span data-i18n="toolbar.print">Print / PDF</span>
       </button>
+      <button type="button" class="tb-btn" id="btn-export-xlsx">
+        <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
+        <span data-i18n="toolbar.exportXlsx">Export Excel</span>
+      </button>
       <button type="button" class="tb-btn" id="btn-export-csv">
         <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
         <span data-i18n="toolbar.exportCsv">Export CSV</span>
@@ -85,6 +89,12 @@
       <input type="file" id="file-import" class="visually-hidden" accept=".json,application/json" tabindex="-1" aria-hidden="true">
     </nav>
   </header>
+
+  <div class="inapp-note" id="inapp-note" role="note" hidden>
+    <p><strong data-i18n="inapp.title">Open this page in your browser</strong>
+      <span data-i18n="inapp.body">You opened this link inside an app such as LinkedIn, Facebook or Instagram. Its built-in browser blocks downloads and Print / PDF. Tap ⋯ or ⋮ at the top and choose “Open in browser”.</span></p>
+    <button type="button" class="inapp-close" id="inapp-close" aria-label="Close" data-i18n-aria="common.close">&times;</button>
+  </div>
 
   <main class="main" id="main">
 
@@ -652,6 +662,7 @@
   <script src="js/risk.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/export.js"></script>
+  <script src="js/xlsx.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

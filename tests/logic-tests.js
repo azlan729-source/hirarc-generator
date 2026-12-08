@@ -446,6 +446,37 @@ var HirarcLogicTests = (function () {
       eq(withBom.assessment, a, "BOM tolerated");
     });
 
+    // ---------- xlsx ----------
+    if (deps.xlsx) {
+      var XL = deps.xlsx;
+      test("xlsx: crc32, column names and XML escaping", function () {
+        eq(XL.crc32(new TextEncoder().encode("123456789")), 0xCBF43926);
+        eq(XL.colName(0), "A"); eq(XL.colName(22), "W"); eq(XL.colName(26), "AA");
+        eq(XL.esc("a<b & \"c\">"), "a&lt;b &amp; &quot;c&quot;&gt;");
+        eq(XL.esc("x\u0001y\r\nz"), "x" + "y\nz");
+      });
+
+      test("xlsx: ZIP holds every part and the sheet carries data, colours and layout", function () {
+        var a = sample();
+        var bytes = XL.buildXlsx(a, "ms");
+        ok(bytes instanceof Uint8Array && bytes[0] === 0x50 && bytes[1] === 0x4B, "starts with PK");
+        var text = new TextDecoder().decode(bytes);
+        ["[Content_Types].xml", "_rels/.rels", "xl/workbook.xml", "xl/_rels/workbook.xml.rels", "xl/styles.xml", "xl/worksheets/sheet1.xml"]
+          .forEach(function (n) { ok(text.indexOf(n) !== -1, "part " + n); });
+        var xml = XL.buildSheetXml(a, "ms");
+        ok(xml.indexOf("Penyelia tapak") !== -1, "row text");
+        ok(xml.indexOf('state="frozen"') !== -1, "frozen header");
+        ok(xml.indexOf('orientation="landscape"') !== -1, "landscape");
+        ok(/s="11" t="inlineStr"><is><t xml:space="preserve">Tinggi</.test(xml), "high level uses the red style");
+        ok(xml.indexOf("<mergeCells") !== -1, "merged header block");
+        var refs = xml.match(/<mergeCell ref="[^"]+"/g) || [];
+        var uniq = {};
+        refs.forEach(function (r) { ok(!uniq[r], "duplicate merge " + r); uniq[r] = true; });
+        var empty = XL.buildSheetXml({ header: {}, rows: [] }, "en");
+        ok(empty.indexOf("<sheetData>") !== -1, "empty assessment still builds");
+      });
+    }
+
     var passed = results.filter(function (r) { return r.ok; }).length;
     return { passed: passed, failed: results.length - passed, results: results };
   }

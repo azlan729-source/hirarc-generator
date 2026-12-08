@@ -131,7 +131,7 @@ var HirarcExport = (function () {
 
   // Browser only: download text via Blob + object URL + temporary <a download>.
   function download(text, name, mime) {
-    var blob = new Blob([text], { type: mime });
+    var blob = new Blob([text], { type: mime }); // text may be a string or a Uint8Array
     var url = URL.createObjectURL(blob);
     var a = document.createElement("a");
     a.href = url;
@@ -150,7 +150,9 @@ var HirarcExport = (function () {
     localDateStamp: localDateStamp,
     csvCell: csvCell,
     combineRecommended: combineRecommended,
+    headerLines: headerLines,
     columnHeaders: columnHeaders,
+    rowCells: rowCells,
     buildCsv: buildCsv,
     buildJson: buildJson,
     slug: slug,
