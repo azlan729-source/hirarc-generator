@@ -31,6 +31,19 @@ function extra(name, fn) {
   catch (e) { report.results.push({ name: name, ok: false, error: e.message }); report.failed++; }
 }
 
+extra("cache: every local css/js link in index.html carries the same ?v= version", function () {
+  var html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  var refs = html.match(/(?:src|href)="(?:js|css)\/[^"]+"/g) || [];
+  if (refs.length < 9) throw new Error("only " + refs.length + " css/js references found");
+  var versions = {};
+  refs.forEach(function (r) {
+    var m = /\?v=([\w.-]+)"$/.exec(r);
+    if (!m) throw new Error("no ?v= on " + r + " (bump the version on every release so browsers don't mix old and new files)");
+    versions[m[1]] = true;
+  });
+  if (Object.keys(versions).length !== 1) throw new Error("mixed versions: " + Object.keys(versions).join(", "));
+});
+
 extra("i18n: every data-i18n* key in index.html exists in en and ms", function () {
   var html = fs.readFileSync(path.join(root, "index.html"), "utf8");
   var re = /data-i18n(?:-placeholder|-title|-aria)?="([^"]+)"/g;
