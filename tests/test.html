@@ -24,13 +24,14 @@
   <script src="../js/risk.js"></script>
   <script src="../js/storage.js"></script>
   <script src="../js/export.js"></script>
+  <script src="../js/xlsx.js"></script>
   <script src="logic-tests.js"></script>
   <script>
     (function () {
       "use strict";
       var report = HirarcLogicTests.run({
         matrix: HIRARC_MATRIX, hazards: HIRARC_HAZARDS, i18n: HirarcI18n,
-        risk: HirarcRisk, storage: HirarcStorage, exporter: HirarcExport
+        risk: HirarcRisk, storage: HirarcStorage, exporter: HirarcExport, xlsx: HirarcXlsx
       });
       var ol = document.getElementById("results");
       report.results.forEach(function (r) {
