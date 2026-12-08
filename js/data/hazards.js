@@ -828,6 +828,40 @@ var HIRARC_HAZARDS = (function () {
         ppe: t("", "")
       },
       legalRef: refs(osha("26A"), cdm("36"), OSHA_RA)
+    },
+    {
+      id: "heavy-rain-flood",
+      category: CAT.weather,
+      activity: t("Outdoor and site work during heavy rain or monsoon season", "Kerja luar dan kerja tapak semasa hujan lebat atau musim tengkujuh"),
+      hazard: t("Heavy rain, flash flood and waterlogged ground", "Hujan lebat, banjir kilat dan tanah bertakung air"),
+      classification: ["physical"],
+      effect: t("Slips and falls on wet surfaces, workers swept away by floodwater, excavation collapse or flooding, electric shock from wet equipment, vehicle accidents due to poor visibility.", "Tergelincir dan jatuh di permukaan basah, pekerja dihanyutkan air banjir, pengorekan runtuh atau dinaiki air, kejutan elektrik daripada peralatan basah, kemalangan kenderaan akibat jarak penglihatan rendah."),
+      existingControls: t("Check weather warnings\nStop outdoor work during heavy rain\nSite drains kept clear", "Semak amaran cuaca\nHentikan kerja luar semasa hujan lebat\nLongkang tapak sentiasa bersih"),
+      recommended: {
+        elimination: t("", ""),
+        substitution: t("", ""),
+        engineering: t("Site drainage, sumps and pumps sized for heavy rain\nDistribution boards covered and raised above flood level, with RCD/ELCB on all temporary supply\nShoring or battering, and edge bunds to keep run-off out of excavations\nMaterials, chemicals and fuel stored on high ground", "Saliran tapak, takungan dan pam yang mencukupi untuk hujan lebat\nPapan agihan elektrik ditutup dan dinaikkan melebihi paras banjir, dengan RCD/ELCB pada semua bekalan sementara\nSokongan tebing atau cerun landai, dan ban tepi supaya air larian tidak masuk ke pengorekan\nBahan, bahan kimia dan bahan api disimpan di kawasan tinggi"),
+        administrative: t("Check MetMalaysia warnings every day and before high-risk work\nSet clear stop-work and restart rules for heavy rain\nInspect excavations, scaffolds, access routes and electrical equipment after rain before restarting\nFlood evacuation route and assembly point on high ground, briefed in toolbox talks\nNo entry into floodwater, fast-flowing drains or flooded excavations\nSuspend lifting and work at height on wet, slippery surfaces", "Semak amaran MetMalaysia setiap hari dan sebelum kerja berisiko tinggi\nTetapkan peraturan jelas untuk berhenti dan mula semula kerja semasa hujan lebat\nPeriksa pengorekan, perancah, laluan akses dan peralatan elektrik selepas hujan sebelum kerja dimulakan semula\nLaluan pemindahan banjir dan tempat berkumpul di kawasan tinggi, dimaklumkan dalam taklimat keselamatan\nDilarang masuk ke air banjir, longkang yang deras atau pengorekan yang dinaiki air\nTangguhkan kerja mengangkat dan kerja di tempat tinggi di atas permukaan basah dan licin"),
+        ppe: t("Raincoat, safety boots with slip-resistant soles, high-visibility vest", "Baju hujan, kasut keselamatan bertapak anti-gelincir, jaket keterlihatan tinggi")
+      },
+      legalRef: refs(cdm("36"), osha("15(2)"), OSHA_RA)
+    },
+    {
+      id: "strong-wind",
+      category: CAT.weather,
+      activity: t("Lifting, work at height and roof work in strong wind", "Kerja mengangkat, kerja di tempat tinggi dan kerja bumbung semasa angin kencang"),
+      hazard: t("Strong wind and sudden gusts", "Angin kencang dan tiupan angin mengejut"),
+      classification: ["physical"],
+      effect: t("Falls from height, suspended loads swinging or dropping, crane or MEWP overturning, flying roofing sheets and debris, collapse of hoarding, scaffold sheeting or trees.", "Jatuh dari tempat tinggi, beban tergantung berayun atau terjatuh, kren atau MEWP terbalik, kepingan bumbung dan serpihan berterbangan, hoarding, kain perancah atau pokok tumbang."),
+      existingControls: t("Stop lifting when wind is above the crane manufacturer's limit\nLoose materials tied down", "Hentikan kerja mengangkat apabila angin melebihi had pengeluar kren\nBahan longgar diikat"),
+      recommended: {
+        elimination: t("", ""),
+        substitution: t("", ""),
+        engineering: t("Anemometer on the crane or at the highest work point, with a readout for the operator\nRoof sheets, panels and stored materials tied down or weighted at the end of each shift\nHoarding, scaffold sheeting and netting designed and checked for wind load", "Anemometer pada kren atau di titik kerja tertinggi, dengan paparan untuk operator\nKepingan bumbung, panel dan bahan simpanan diikat atau diberatkan pada setiap akhir syif\nHoarding, kain perancah dan jaring direka dan diperiksa untuk beban angin"),
+        administrative: t("Wind speed limits for lifting, MEWP and roof work written in the lift plan and site rules, following manufacturer's limits\nCheck the forecast before planned lifts and work at height\nStop work and secure the site before a storm arrives\nUse tag lines to control suspended loads\nInspect scaffolds, hoarding and temporary structures after a storm before reuse", "Had kelajuan angin bagi kerja mengangkat, MEWP dan kerja bumbung ditulis dalam pelan angkat dan peraturan tapak, mengikut had pengeluar\nSemak ramalan cuaca sebelum kerja mengangkat dan kerja di tempat tinggi yang dirancang\nHentikan kerja dan amankan tapak sebelum ribut tiba\nGunakan tali panduan (tag line) untuk mengawal beban tergantung\nPeriksa perancah, hoarding dan struktur sementara selepas ribut sebelum digunakan semula"),
+        ppe: t("Safety helmet with chin strap, full body harness when working at height, safety glasses", "Topi keselamatan bertali dagu, abah-abah badan penuh semasa kerja di tempat tinggi, cermin mata keselamatan")
+      },
+      legalRef: refs(cdm("36"), FALLS, OSHA_RA)
     }
   ];
 }());

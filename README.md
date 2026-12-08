@@ -18,7 +18,7 @@ You don't need to sign up or install anything. What you type stays on your devic
 - The hazard library has 43 common hazards, among them work at height, confined space, hot work, lifting, electrical and chemicals. Picking one fills a row that you then adjust for your site. Likelihood and severity are always left blank for you to decide.
 - A reference panel shows the DOSH descriptors and the action required at each level. When you choose L, its descriptor appears under the justification box.
 - Your work saves as you type, and you can keep several assessments and switch between them.
-- The printout is A4 landscape and can be saved as a PDF. CSV export opens in Excel, and JSON export lets you back up an assessment or move it to another browser or device.
+- The printout is A4 landscape and can be saved as a PDF. **Export Excel** gives you a ready-formatted sheet (borders, wrapped text, coloured risk levels, A4 landscape). CSV is there if you need raw data, and JSON export lets you back up an assessment or move it to another browser or device.
 - On a phone, rows turn into cards, so you can note hazards during a site walk.
 
 ## How to use it
@@ -42,6 +42,8 @@ To save a PDF, click **Print / PDF**, choose *Save as PDF* as the printer, and t
 | Customise (logo, wording) | No | Yes, edit the files or fork the repo |
 
 Either way, your data stays in your browser. Nothing is sent to me or to GitHub, and I can't see your assessments.
+
+> Opened the link from LinkedIn, Facebook or Instagram? Those apps use their own built-in browser, which blocks downloads and printing. Tap ⋯ or ⋮ at the top, choose **Open in browser**, then export again. Exported files go to your Downloads folder.
 
 > Can't find an assessment? The live app and a downloaded copy keep their data separately, and so do different browsers (Chrome and Edge, for example) and different devices. It's probably saved in one of the others. To move it, use **Export JSON** where it's saved, then **Import JSON** where you want it.
 
@@ -104,6 +106,7 @@ js/i18n.js          Interface text (EN + BM)
 js/risk.js          Scoring and risk level logic
 js/storage.js       Saving, loading and JSON import checks
 js/export.js        CSV and JSON export
+js/xlsx.js          Formatted Excel export (no library)
 js/app.js           UI wiring
 tests/              Logic tests (Node runner and browser page)
 docs/               Screenshot for this README
@@ -130,7 +133,7 @@ Tak perlu daftar atau pasang apa-apa. Apa yang anda isi kekal dalam peranti anda
 - Format borang HIRARC yang biasa digunakan di Malaysia, termasuk ruang Disediakan Oleh dan Diluluskan Oleh.
 - Skor dan tahap risiko dikira sebaik sahaja anda pilih L dan S.
 - Pustaka 43 hazard biasa untuk mengisi baris dengan cepat. Nilai L dan S tetap anda yang tentukan.
-- Cetakan A4 melintang yang boleh disimpan sebagai PDF, eksport CSV untuk Excel, dan eksport/import JSON untuk sandaran.
+- Cetakan A4 melintang yang boleh disimpan sebagai PDF, eksport Excel yang siap diformat, eksport CSV untuk data mentah, dan eksport/import JSON untuk sandaran.
 - Boleh digunakan di telefon.
 
 ### Cara guna

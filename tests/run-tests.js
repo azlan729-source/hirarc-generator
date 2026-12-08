@@ -18,7 +18,8 @@ var deps = {
   i18n: load("js/i18n.js"),
   risk: load("js/risk.js"),
   storage: load("js/storage.js"),
-  exporter: load("js/export.js")
+  exporter: load("js/export.js"),
+  xlsx: load("js/xlsx.js")
 };
 
 var suite = require("./logic-tests.js");
