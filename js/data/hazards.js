@@ -684,7 +684,7 @@ var HIRARC_HAZARDS = (function () {
         elimination: t("", ""),
         substitution: t("Use quieter equipment or methods", "Guna peralatan atau kaedah yang lebih senyap"),
         engineering: t("Fit silencers, enclosures or barriers\nPrefer low-noise tools and place noisy plant away from workers", "Pasang penyenyap, kurungan atau penghadang\nPilih alat bising rendah dan letak loji bising jauh dari pekerja"),
-        administrative: t("Monitor noise and assess the risk where exposure may go over the limit\nMark hearing protection zones\nLimit exposure time\nDo hearing tests and training", "Pantau bising dan nilai risiko jika pendedahan boleh melebihi had\nTandakan zon perlindungan pendengaran\nHadkan masa pendedahan\nBuat ujian pendengaran dan latihan"),
+        administrative: t("Monitor noise and assess the risk where exposure may go over the limit\nMark hearing protection zones\nLimit exposure time\nHearing tests and training when the noise assessment calls for it", "Pantau bising dan nilai risiko jika pendedahan boleh melebihi had\nTandakan zon perlindungan pendengaran\nHadkan masa pendedahan\nUjian pendengaran dan latihan bila penilaian bising memerlukannya"),
         ppe: t("Ear plugs or ear muffs rated for the measured noise level, fitted and worn correctly", "Penyumbat telinga atau penutup telinga bertaraf untuk tahap bising yang diukur, dipasang dan dipakai dengan betul")
       },
       legalRef: refs(NOISE, OSHA_RA)
