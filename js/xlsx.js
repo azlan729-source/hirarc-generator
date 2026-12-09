@@ -4,6 +4,8 @@
  * the minimum SpreadsheetML parts. One sheet laid out like the HIRARC form: title, header block,
  * a bordered table with a frozen header row, risk-level colours and a risk-level legend.
  * Set up to print on A4 landscape, fit to one page wide, header row repeated on every page.
+ * Sheet 2 "Site Entry Requirements": everyone-on-site items, the client's passport / entry card and
+ * task certificates for the worksheet's hazards (HIRARC_REQUIREMENTS.checklist), A4 landscape.
  * Browser global: HirarcXlsx. Node: module.exports.
  */
 var HirarcXlsx = (function () {
@@ -14,6 +16,7 @@ var HirarcXlsx = (function () {
   var Risk = (typeof HirarcRisk !== "undefined") ? HirarcRisk : nodeReq("./risk.js");
   var Exp = (typeof HirarcExport !== "undefined") ? HirarcExport : nodeReq("./export.js");
   var Matrix = (typeof HIRARC_MATRIX !== "undefined") ? HIRARC_MATRIX : nodeReq("./data/matrix.js");
+  var Req = (typeof HIRARC_REQUIREMENTS !== "undefined") ? HIRARC_REQUIREMENTS : nodeReq("./data/requirements.js");
 
   var MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
   var SHEET = "HIRARC";
@@ -248,6 +251,132 @@ var HirarcXlsx = (function () {
       '</worksheet>';
   }
 
+  // ------------------------------------------------------------------ sheet 2: site entry requirements
+  // Columns: No. | Card / certificate | Who | Issued by | Valid for | Status | Basis and what to check | Rows
+  var E_WIDTHS = [5, 44, 22, 22, 20, 18, 50, 8];
+  var E_CENTERED = [0, 5, 7];
+
+  function eSpan(c1, c2) {
+    var w = 0;
+    for (var c = c1; c <= c2; c++) w += E_WIDTHS[c];
+    return w;
+  }
+
+  function buildEntryXml(assessment, lang) {
+    function t(k, vars) { return I18n.t(k, vars, lang); }
+    function pick(o) { return o ? I18n.pick(o, lang) : ""; }
+    var a = assessment || {};
+    var h = a.header || {};
+    var list = Req.checklist(a);
+    var sh = new Sheet();
+    var last = E_WIDTHS.length - 1;
+    var r = 1;
+
+    function note(style, text, minPt) {
+      var row = sh.row(r, Math.max(minPt || 18, lineCount(text, eSpan(0, last)) * LINE_PT + 5));
+      sh.merged(row, 0, last, style, text);
+      r++;
+    }
+
+    sh.merged(sh.row(r, 24), 0, last, S.title, t("req.heading")); r++;
+    var refLine = "HIRARC – " + (String(h.title || "").trim() || t("common.untitled")) + (String(h.refNo || "").trim() ? " / " + String(h.refNo).trim() : "");
+    sh.merged(sh.row(r, 15), 0, last, S.sub, refLine); r++;
+    r++;
+    note(S.label, t("req.note", { date: Exp.formatDate(list.checked) }));
+    note(S.value, t("req.statusNote"));
+    var site = sh.row(r, 18);
+    sh.merged(site, 0, 1, S.label, t("req.client"));
+    sh.merged(site, 2, 4, S.value, Exp.clientName(h.client, lang));
+    sh.merged(site, 5, 5, S.label, t("req.foreignWorkers"));
+    sh.merged(site, 6, last, S.value, h.foreignWorkers === true ? t("req.yes") : t("req.no"));
+    r++;
+
+    function cells(it, rows, no) {
+      var name = [it.task ? pick(it.task) + ":" : "", pick(it.name), pick(it.condition)].filter(Boolean).join("\n");
+      var issued = [pick(it.issuedBy) || "–", it.duration ? t("req.course") + " " + pick(it.duration) : ""].filter(Boolean).join("\n");
+      var valid = it.validFor ? pick(it.validFor) : (it.check ? t("req.notConfirmed") : "–");
+      var basis = [pick(it.basis), it.check ? t("req.check") + " " + pick(it.check) : "",
+        it.plantCf ? t("req.cf") + " " + pick(it.plantCf) : ""].filter(Boolean).join("\n");
+      return [String(no), name, pick(it.who) || "–", issued, valid, pick(it.status.label), basis, rows ? rows.join(", ") : ""];
+    }
+
+    function table(heading, notes, items, withRows) {
+      r++;
+      sh.merged(sh.row(r, 20), 0, last, S.label, heading); r++;
+      notes.forEach(function (n) { note(S.value, n); });
+      if (!items.length) return;
+      var heads = [t("col.no"), t("req.colItem"), t("req.colWho"), t("req.colIssuedBy"), t("req.colValid"),
+        t("req.colStatus"), t("req.colBasis"), withRows ? t("req.colRows") : ""];
+      // Without a Rows column, Basis spans G:H.
+      var hr = sh.row(r, 30);
+      heads.forEach(function (text, c) {
+        if (!withRows && c === 6) sh.merged(hr, 6, 7, S.th, text);
+        else if (withRows || c < 6) hr.cells.push(strCell(c, r, S.th, text));
+      });
+      r++;
+      items.forEach(function (x, i) {
+        var v = withRows ? cells(x.item, x.rows, i + 1) : cells(x, null, i + 1);
+        var n = 1;
+        v.forEach(function (text, c) {
+          var w = (!withRows && c === 6) ? eSpan(6, 7) : E_WIDTHS[c];
+          n = Math.max(n, lineCount(text, w));
+        });
+        var row = sh.row(r, n * LINE_PT + 5);
+        v.forEach(function (text, c) {
+          var style = E_CENTERED.indexOf(c) !== -1 ? S.tdC : S.td;
+          if (c === 0) row.cells.push(numCell(c, r, style, i + 1));
+          else if (!withRows && c === 6) sh.merged(row, 6, 7, style, text);
+          else if (withRows || c < 6) row.cells.push(strCell(c, r, style, text));
+        });
+        r++;
+      });
+    }
+
+    table(t("req.everyoneHeading"), [t("req.everyoneSub")], list.everyone, false);
+
+    var clientNotes = [];
+    if (!list.client) clientNotes.push(t("req.clientNoneText"));
+    else if (list.client.note) clientNotes.push(pick(list.client.note));
+    table(t("req.clientHeading", { client: Exp.clientName(h.client, lang) }), clientNotes, list.clientItems, false);
+
+    var taskNotes = [t("req.linkNote")];
+    if (list.unlinkedRows.length) {
+      taskNotes.push(t(list.unlinkedRows.length === 1 ? "req.unlinkedOne" : "req.unlinked", { rows: list.unlinkedRows.join(", ") }));
+    }
+    if (!list.tasks.length) taskNotes.push(t("req.tasksNone"));
+    table(t("req.tasksHeading"), taskNotes, list.tasks, true);
+
+    var lastRow = r - 1;
+    sh.rows.sort(function (x, y) { return x.r - y.r; });
+    var rowsXml = sh.rows.map(function (row) {
+      return '<row r="' + row.r + '" ht="' + row.ht + '" customHeight="1">' + row.cells.join("") + '</row>';
+    }).join("");
+    var cols = E_WIDTHS.map(function (w, c) {
+      return '<col min="' + (c + 1) + '" max="' + (c + 1) + '" width="' + w + '" customWidth="1"/>';
+    }).join("");
+    var footerLeft = esc(String(h.refNo || h.title || "").replace(/&/g, "&&"));
+    var footerRight = esc(t("xlsx.page", { p: "&P", n: "&N" }));
+    var merges = sh.merges.length
+      ? '<mergeCells count="' + sh.merges.length + '">' + sh.merges.map(function (m) { return '<mergeCell ref="' + m + '"/>'; }).join("") + '</mergeCells>'
+      : "";
+
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"' +
+      ' xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+      '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>' +
+      '<dimension ref="A1:' + ref(last, lastRow) + '"/>' +
+      '<sheetViews><sheetView workbookViewId="0" zoomScale="90" zoomScaleNormal="90"/></sheetViews>' +
+      '<sheetFormatPr defaultRowHeight="13"/>' +
+      '<cols>' + cols + '</cols>' +
+      '<sheetData>' + rowsXml + '</sheetData>' +
+      merges +
+      '<printOptions horizontalCentered="1"/>' +
+      '<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.6" header="0.3" footer="0.3"/>' +
+      '<pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/>' +
+      '<headerFooter><oddFooter>&amp;L' + footerLeft + '&amp;R' + footerRight + '</oddFooter></headerFooter>' +
+      '</worksheet>';
+  }
+
   function headRowOf(assessment, lang) {
     var n = Exp.headerLines((assessment && assessment.header) || {}, lang).length;
     return 4 + Math.ceil(n / 2) + 1;
@@ -258,27 +387,32 @@ var HirarcXlsx = (function () {
     var R = "http://schemas.openxmlformats.org/package/2006/relationships";
     var OD = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
     var X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+    var WS = "application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml";
+    var entryName = esc(I18n.t("req.sheetName", null, lang));
     return [
       ["[Content_Types].xml", X +
         '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
         '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
         '<Default Extension="xml" ContentType="application/xml"/>' +
         '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
-        '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
+        '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="' + WS + '"/>' +
+        '<Override PartName="/xl/worksheets/sheet2.xml" ContentType="' + WS + '"/>' +
         '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
         '</Types>'],
       ["_rels/.rels", X + '<Relationships xmlns="' + R + '">' +
         '<Relationship Id="rId1" Type="' + OD + '/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
       ["xl/workbook.xml", X +
         '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="' + OD + '">' +
-        '<sheets><sheet name="' + SHEET + '" sheetId="1" r:id="rId1"/></sheets>' +
+        '<sheets><sheet name="' + SHEET + '" sheetId="1" r:id="rId1"/><sheet name="' + entryName + '" sheetId="2" r:id="rId2"/></sheets>' +
         '<definedNames><definedName name="_xlnm.Print_Titles" localSheetId="0">' + SHEET + '!$' + headRow + ':$' + headRow + '</definedName></definedNames>' +
         '</workbook>'],
       ["xl/_rels/workbook.xml.rels", X + '<Relationships xmlns="' + R + '">' +
         '<Relationship Id="rId1" Type="' + OD + '/worksheet" Target="worksheets/sheet1.xml"/>' +
-        '<Relationship Id="rId2" Type="' + OD + '/styles" Target="styles.xml"/></Relationships>'],
+        '<Relationship Id="rId2" Type="' + OD + '/worksheet" Target="worksheets/sheet2.xml"/>' +
+        '<Relationship Id="rId3" Type="' + OD + '/styles" Target="styles.xml"/></Relationships>'],
       ["xl/styles.xml", STYLES],
-      ["xl/worksheets/sheet1.xml", buildSheetXml(assessment, lang)]
+      ["xl/worksheets/sheet1.xml", buildSheetXml(assessment, lang)],
+      ["xl/worksheets/sheet2.xml", buildEntryXml(assessment, lang)]
     ];
   }
 
@@ -323,7 +457,7 @@ var HirarcXlsx = (function () {
 
   function buildXlsx(assessment, lang) { return zip(parts(assessment, lang)); }
 
-  return { MIME: MIME, buildXlsx: buildXlsx, buildSheetXml: buildSheetXml, parts: parts, crc32: crc32, colName: colName, esc: esc };
+  return { MIME: MIME, buildXlsx: buildXlsx, buildSheetXml: buildSheetXml, buildEntryXml: buildEntryXml, parts: parts, crc32: crc32, colName: colName, esc: esc };
 }());
 
 if (typeof module !== "undefined" && module.exports) { module.exports = HirarcXlsx; }

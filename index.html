@@ -7,7 +7,7 @@
   <meta name="description" content="Open-source HIRARC / JSA worksheet generator based on the DOSH Malaysia HIRARC 2008 guideline. Runs in your browser, no account, no server.">
   <title>HIRARC Generator</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23183B56'/%3E%3Crect x='6' y='6' width='6' height='6' fill='%232E7D32'/%3E%3Crect x='13' y='6' width='6' height='6' fill='%23F0B400'/%3E%3Crect x='20' y='6' width='6' height='6' fill='%23C62828'/%3E%3Crect x='6' y='13' width='6' height='6' fill='%232E7D32'/%3E%3Crect x='13' y='13' width='6' height='6' fill='%23F0B400'/%3E%3Crect x='20' y='13' width='6' height='6' fill='%23F0B400'/%3E%3Crect x='6' y='20' width='6' height='6' fill='%232E7D32'/%3E%3Crect x='13' y='20' width='6' height='6' fill='%232E7D32'/%3E%3Crect x='20' y='20' width='6' height='6' fill='%23F0B400'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="css/styles.css?v=20261208">
+  <link rel="stylesheet" href="css/styles.css?v=20261209">
 </head>
 <body>
   <a class="skip-link" href="#worksheet" data-i18n="app.skip">Skip to worksheet</a>
@@ -195,6 +195,26 @@
           <input type="text" id="hdr-title" data-header="title" maxlength="500" placeholder="Activity / work title, e.g. Roof sheet replacement" data-i18n-placeholder="header.titlePh">
           <span class="print-value" data-print-for="header.title" aria-hidden="true"></span>
         </label>
+
+        <!-- Full-width site entry row: client / agency and foreign workers (drive the site entry requirements panel) -->
+        <div class="hdr-site">
+          <label class="hdr-site-client">
+            <span class="hdr-label" data-i18n="req.client">Client / agency</span>
+            <span class="hdr-value">
+              <!-- JS fills "None" plus grouped options from HIRARC_REQUIREMENTS -->
+              <select id="hdr-client"></select>
+              <span class="print-value" data-print-for="site.client" aria-hidden="true"></span>
+            </span>
+          </label>
+          <label class="hdr-site-fw">
+            <input type="checkbox" id="hdr-foreignWorkers" aria-describedby="hdr-fw-hint">
+            <span class="hdr-site-fw-text">
+              <span class="hdr-site-fw-label" data-i18n="req.foreignWorkers">Foreign workers on site</span>
+              <span class="hdr-site-hint" id="hdr-fw-hint" data-i18n="req.foreignWorkersHint">Adds the work permit (PLKS), FOMEMA and foreign-worker CIDB card items</span>
+            </span>
+            <span class="print-value" data-print-for="site.foreignWorkers" aria-hidden="true"></span>
+          </label>
+        </div>
       </form>
     </section>
 
@@ -335,6 +355,20 @@
         <span class="pl-note" data-i18n="legend.note">L = likelihood (1–5), S = severity (1–5), Risk = L × S. Re-assessment = risk once the extra controls are in place. ✓ = hazard class.</span>
         <span class="pl-basis" data-i18n="print.basis">Based on DOSH Guidelines for HIRARC 2008</span>
       </div>
+    </section>
+
+    <!-- ============================== SITE ENTRY REQUIREMENTS ============================== -->
+    <section class="entry-panel" id="entry-panel" aria-labelledby="entry-heading">
+      <div class="entry-head">
+        <h2 class="section-heading" id="entry-heading" data-i18n="req.heading">Site entry requirements</h2>
+        <!-- Print only: which assessment this page belongs to (JS fills it) -->
+        <p class="entry-print-ref" id="entry-print-ref" aria-hidden="true"></p>
+      </div>
+      <p class="entry-intro" data-i18n="req.intro">What people need before they go on this site: cards for everyone, the client's own passport or entry card, and certificates for the tasks in your worksheet.</p>
+      <p class="entry-note" id="entry-note" role="note"></p>
+      <p class="entry-status-note" data-i18n="req.statusNote">Status shows where each item comes from: LAW, a DOSH GUIDELINE, or CLIENT / INDUSTRY practice.</p>
+      <!-- JS renders three .entry-group blocks (everyone, client, tasks) with an .entry-table each -->
+      <div class="entry-body" id="entry-body"></div>
     </section>
   </main>
 
@@ -656,13 +690,14 @@
     <button type="button" class="chip" data-category="" aria-pressed="false"></button>
   </template>
 
-  <script src="js/data/matrix.js?v=20261208"></script>
-  <script src="js/data/hazards.js?v=20261208"></script>
-  <script src="js/i18n.js?v=20261208"></script>
-  <script src="js/risk.js?v=20261208"></script>
-  <script src="js/storage.js?v=20261208"></script>
-  <script src="js/export.js?v=20261208"></script>
-  <script src="js/xlsx.js?v=20261208"></script>
-  <script src="js/app.js?v=20261208"></script>
+  <script src="js/data/matrix.js?v=20261209"></script>
+  <script src="js/data/hazards.js?v=20261209"></script>
+  <script src="js/data/requirements.js?v=20261209"></script>
+  <script src="js/i18n.js?v=20261209"></script>
+  <script src="js/risk.js?v=20261209"></script>
+  <script src="js/storage.js?v=20261209"></script>
+  <script src="js/export.js?v=20261209"></script>
+  <script src="js/xlsx.js?v=20261209"></script>
+  <script src="js/app.js?v=20261209"></script>
 </body>
 </html>

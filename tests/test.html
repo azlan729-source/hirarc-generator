@@ -20,6 +20,7 @@
 
   <script src="../js/data/matrix.js"></script>
   <script src="../js/data/hazards.js"></script>
+  <script src="../js/data/requirements.js"></script>
   <script src="../js/i18n.js"></script>
   <script src="../js/risk.js"></script>
   <script src="../js/storage.js"></script>
@@ -30,7 +31,7 @@
     (function () {
       "use strict";
       var report = HirarcLogicTests.run({
-        matrix: HIRARC_MATRIX, hazards: HIRARC_HAZARDS, i18n: HirarcI18n,
+        matrix: HIRARC_MATRIX, hazards: HIRARC_HAZARDS, requirements: HIRARC_REQUIREMENTS, i18n: HirarcI18n,
         risk: HirarcRisk, storage: HirarcStorage, exporter: HirarcExport, xlsx: HirarcXlsx
       });
       var ol = document.getElementById("results");

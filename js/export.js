@@ -10,6 +10,7 @@ var HirarcExport = (function () {
   var I18n = (typeof HirarcI18n !== "undefined") ? HirarcI18n : nodeReq("./i18n.js");
   var Risk = (typeof HirarcRisk !== "undefined") ? HirarcRisk : nodeReq("./risk.js");
   var Storage = (typeof HirarcStorage !== "undefined") ? HirarcStorage : nodeReq("./storage.js");
+  var Req = (typeof HIRARC_REQUIREMENTS !== "undefined") ? HIRARC_REQUIREMENTS : nodeReq("./data/requirements.js");
 
   var BOM = "\uFEFF";
   var CRLF = "\r\n";
@@ -48,6 +49,12 @@ var HirarcExport = (function () {
 
   function levelLabel(lv, lang) { return lv ? I18n.t("level." + lv, null, lang) : ""; }
 
+  // Client / agency name for the header ("None" when not set).
+  function clientName(id, lang) {
+    var c = Req.clientById(id);
+    return c ? I18n.pick(c.name, lang) : I18n.t("req.clientNone", null, lang);
+  }
+
   // Header block lines: [label, value] in display order.
   function headerLines(h, lang) {
     function t(k) { return I18n.t(k, null, lang); }
@@ -63,7 +70,9 @@ var HirarcExport = (function () {
       [t("header.preparedBy"), h.preparedBy],
       [appr + t("header.name"), h.approvedName],
       [appr + t("header.position"), h.approvedPosition],
-      [appr + t("header.approvedDate"), formatDate(h.approvedDate)]
+      [appr + t("header.approvedDate"), formatDate(h.approvedDate)],
+      [t("req.client"), clientName(h.client, lang)],
+      [t("req.foreignWorkers"), h.foreignWorkers === true ? t("req.yes") : t("req.no")]
     ];
   }
 
@@ -147,6 +156,7 @@ var HirarcExport = (function () {
   return {
     BOM: BOM,
     formatDate: formatDate,
+    clientName: clientName,
     localDateStamp: localDateStamp,
     csvCell: csvCell,
     combineRecommended: combineRecommended,

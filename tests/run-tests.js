@@ -15,6 +15,7 @@ function load(rel) { return require(path.join(root, rel)); }
 var deps = {
   matrix: load("js/data/matrix.js"),
   hazards: load("js/data/hazards.js"),
+  requirements: load("js/data/requirements.js"),
   i18n: load("js/i18n.js"),
   risk: load("js/risk.js"),
   storage: load("js/storage.js"),
@@ -97,6 +98,13 @@ extra("repo: no innerHTML / eval / external URLs in js, js/data and index.html",
     if (/\.js$/.test(f)) bad = bad.filter(function (u) { return /^https?:/.test(u); }); // "//" comments are not URLs
     if (bad.length) throw new Error(f + " contains an external URL: " + bad[0]);
   });
+});
+
+// The requirements data should carry its basis as a short pointer, not links or source-file fields.
+extra("repo: requirements data has no links or source fields", function () {
+  var src = fs.readFileSync(path.join(root, "js/data/requirements.js"), "utf8");
+  if (/https?:\/\//i.test(src)) throw new Error("requirements.js contains a URL");
+  if (/\b(source|sources|inFiles|files)\s*:/.test(src)) throw new Error("requirements.js has a source / files field");
 });
 
 report.results.forEach(function (r) {

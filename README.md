@@ -17,6 +17,7 @@ You don't need to sign up or install anything. What you type stays on your devic
 - Pick Likelihood and Severity and the score and level (Low, Medium or High) appear straight away. Levels are printed as words as well as colours, so a black-and-white printout still reads correctly.
 - The hazard library has 43 common hazards, among them work at height, confined space, hot work, lifting, electrical and chemicals. Picking one fills a row that you then adjust for your site. Likelihood and severity are always left blank for you to decide.
 - A reference panel shows the DOSH descriptors and the action required at each level. When you choose L, its descriptor appears under the justification box.
+- Pick the project's client or agency in the header (Air Selangor, TNB, PETRONAS, PLUS and others) and tick the box if foreign workers are on site. Under the worksheet you then get a site entry checklist: the cards everyone needs by law, that client's own passport or entry card, and the certificates your hazards call for, like NIOSH Working at Height for roof work or AESP and AGTES for confined space. Each item is marked LAW, DOSH GUIDELINE or CLIENT. Certificates only come from rows you added from the hazard library, so a row you typed yourself adds none. The checklist prints on its own page and goes into the Excel file as a second sheet. The list was checked on 26 Nov 2026 and is only a guide, so confirm it against your contract and what the client asks for now.
 - Your work saves as you type, and you can keep several assessments and switch between them.
 - The printout is A4 landscape and can be saved as a PDF. **Export Excel** gives you a ready-formatted sheet (borders, wrapped text, coloured risk levels, A4 landscape). CSV is there if you need raw data, and JSON export lets you back up an assessment or move it to another browser or device.
 - On a phone, rows turn into cards, so you can note hazards during a site walk.
@@ -75,7 +76,7 @@ Risk = Likelihood (L) x Severity (S)
 
 Scores of 13 and 14 can't happen, so the 5-14 Medium band some companies use gives the same results.
 
-If your company uses its own descriptors or action wording, change `js/data/matrix.js`. The hazard library is in `js/data/hazards.js`.
+If your company uses its own descriptors or action wording, change `js/data/matrix.js`. The hazard library is in `js/data/hazards.js`, and the site entry list (cards, client passports, task certificates and which hazard needs which certificate) is in `js/data/requirements.js`.
 
 ## Contributing
 
@@ -102,6 +103,7 @@ index.html          App page
 css/styles.css      Screen, mobile and print styles
 js/data/matrix.js   DOSH 2008 matrix, descriptors, actions (EN + BM)
 js/data/hazards.js  Hazard library (EN + BM)
+js/data/requirements.js  Site entry cards, client passports, task certificates (EN + BM)
 js/i18n.js          Interface text (EN + BM)
 js/risk.js          Scoring and risk level logic
 js/storage.js       Saving, loading and JSON import checks
@@ -133,6 +135,7 @@ Tak perlu daftar atau pasang apa-apa. Apa yang anda isi kekal dalam peranti anda
 - Format borang HIRARC yang biasa digunakan di Malaysia, termasuk ruang Disediakan Oleh dan Diluluskan Oleh.
 - Skor dan tahap risiko dikira sebaik sahaja anda pilih L dan S.
 - Pustaka 43 hazard biasa untuk mengisi baris dengan cepat. Nilai L dan S tetap anda yang tentukan.
+- Pilih klien atau agensi projek (Air Selangor, TNB, PETRONAS, PLUS dan lain-lain) dan tandakan jika ada pekerja asing di tapak. Anda akan dapat senarai semak masuk tapak: kad yang wajib untuk semua orang, pasport atau kad masuk klien itu, dan sijil yang diperlukan untuk hazard dalam borang anda. Setiap item ditanda UNDANG-UNDANG, GARIS PANDUAN JKKP atau KLIEN. Senarai ini disemak pada 26 Nov 2026 dan hanya panduan, jadi sahkan dengan kontrak anda dan keperluan terkini klien.
 - Cetakan A4 melintang yang boleh disimpan sebagai PDF, eksport Excel yang siap diformat, eksport CSV untuk data mentah, dan eksport/import JSON untuk sandaran.
 - Boleh digunakan di telefon.
 
