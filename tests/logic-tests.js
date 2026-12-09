@@ -1,7 +1,7 @@
 /*
  * Pure-logic test suite shared by tests/run-tests.js (Node) and tests/test.html (browser).
  * run(deps) returns { passed, failed, results: [{ name, ok, error }] }.
- * deps: { matrix, hazards, i18n, risk, storage, exporter }
+ * deps: { matrix, hazards, requirements, i18n, risk, storage, exporter, xlsx }
  */
 var HirarcLogicTests = (function () {
   "use strict";
@@ -20,6 +20,7 @@ var HirarcLogicTests = (function () {
 
   function run(deps) {
     var M = deps.matrix, H = deps.hazards, I = deps.i18n, R = deps.risk, S = deps.storage, X = deps.exporter;
+    var Q = deps.requirements;
     var results = [];
 
     function test(name, fn) {
@@ -446,6 +447,170 @@ var HirarcLogicTests = (function () {
       eq(withBom.assessment, a, "BOM tolerated");
     });
 
+
+    // ---------- site entry requirements ----------
+    if (Q) {
+      var KINDS = ["law", "guideline", "client", "upcoming", "unsettled"];
+      function bothText(o, where) {
+        ok(o && typeof o.en === "string" && typeof o.ms === "string" && o.en.trim() !== "" && o.ms.trim() !== "", where + " needs en+ms text");
+      }
+      function checkItem(x, where) {
+        ok(typeof x.id === "string" && /^[A-Z0-9]+$/.test(x.id), where + " id");
+        bothText(x.name, where + ".name");
+        ok(x.status && KINDS.indexOf(x.status.kind) !== -1, where + " status kind " + (x.status && x.status.kind));
+        bothText(x.status.label, where + ".status.label");
+        ["task", "who", "issuedBy", "duration", "validFor", "basis", "check", "condition", "plantCf"].forEach(function (f) {
+          if (x[f] !== null) bothText(x[f], where + "." + f);
+        });
+      }
+
+      test("requirements: every item has EN + BM text, a status label and a valid kind", function () {
+        var seen = {};
+        Q.everyone.forEach(function (x) { checkItem(x, "everyone " + x.id); ok(!seen["E" + x.id], "dup " + x.id); seen["E" + x.id] = true; });
+        Q.tasks.forEach(function (x) { checkItem(x, "task " + x.id); bothText(x.task, "task " + x.id + ".task"); ok(!seen["T" + x.id], "dup " + x.id); seen["T" + x.id] = true; });
+        Q.clients.forEach(function (c) {
+          bothText(c.name, "client " + c.id);
+          if (c.note) bothText(c.note, "client " + c.id + ".note");
+          c.items.forEach(function (x) { checkItem(x, "client " + c.id + " " + x.id); });
+        });
+        Q.groups.forEach(function (g) { bothText(g.label, "group " + g.id); });
+        ok(/^\d{4}-\d{2}-\d{2}$/.test(Q.CHECKED), "checked date");
+      });
+
+      test("requirements: task codes from the source list are kept as ids", function () {
+        ["WAH", "HARNESS", "ROPE", "SCAFF", "SCAFF2", "SCAFFI", "MAT", "MEWP", "GONDOLA", "EXC", "COFFER", "PLANT", "FORK",
+         "CS", "CSG", "CSF", "CRANE", "CRANE2", "LORRYC", "RIG", "SIG", "LSUP", "OH", "DEMO", "FORM", "ROOFT", "BLAST", "DIVE",
+         "ELW", "ELC", "ELJ", "ELM", "ELCIDB", "SOLD", "SOLI", "WELD", "HOT", "GASP", "CHEM", "HYG", "NOISE", "ASB", "SW",
+         "PEST", "BOIL", "HYDRO", "HOTT", "WATER", "JOINT", "GDL", "TMO", "DRONE", "RAD", "AC", "PLUMB", "RAIL", "GRASS", "ERGO"]
+          .forEach(function (code) { ok(Q.taskById(code), "missing task " + code); });
+        eq(Q.tasks.length, 58);
+      });
+
+      test("requirements: hazard map covers exactly the library hazards and only known codes", function () {
+        var ids = H.map(function (h) { return h.id; }).sort();
+        eq(Object.keys(Q.hazardTasks).sort(), ids, "one entry per library hazard");
+        Object.keys(Q.hazardTasks).forEach(function (hid) {
+          var codes = Q.hazardTasks[hid];
+          ok(Array.isArray(codes), hid + " codes array");
+          codes.forEach(function (c) { ok(Q.taskById(c), hid + " -> unknown code " + c); });
+          eq(codes.filter(function (c, i) { return codes.indexOf(c) === i; }).length, codes.length, hid + " no duplicate codes");
+        });
+        // Spot checks of the conservative mapping
+        eq(Q.hazardTasks["work-at-height-roof"], ["WAH", "HARNESS"]);
+        eq(Q.hazardTasks["scaffold-work"], ["SCAFF", "SCAFF2", "SCAFFI"]);
+        eq(Q.hazardTasks["crane-lifting"], ["CRANE", "CRANE2", "LSUP", "SIG", "RIG"]);
+        eq(Q.hazardTasks["confined-space-entry"], ["CS", "CSG", "CSF"]);
+        eq(Q.hazardTasks["slip-trip-walkway"], []);
+      });
+
+      test("requirements: every client is in exactly one dropdown group", function () {
+        var count = {};
+        Q.groups.forEach(function (g) { g.clients.forEach(function (id) { count[id] = (count[id] || 0) + 1; }); });
+        Q.CLIENT_IDS.forEach(function (id) { eq(count[id], 1, "client " + id); });
+        eq(Object.keys(count).length, Q.CLIENT_IDS.length, "no unknown ids in groups");
+        ok(Q.isClientId("other") && !Q.isClientId("") && !Q.isClientId("none") && !Q.isClientId("__proto__") && !Q.isClientId(null), "isClientId");
+      });
+
+      function codesOf(items) { return items.map(function (x) { return x.id; }); }
+      function withClient(id, fw) {
+        var a = S.emptyAssessment("2026-01-02T03:04:05.000Z");
+        a.header.client = id;
+        a.header.foreignWorkers = !!fw;
+        return a;
+      }
+
+      test("requirements: client -> passport / entry card items", function () {
+        var sel = Q.checklist(withClient("air-selangor"));
+        eq(sel.clientId, "air-selangor");
+        eq(codesOf(sel.clientItems), ["ANSP", "WISP"]);
+        eq(sel.clientItems[1].status.kind, "upcoming", "WiSP is reported for 2028, not current");
+        eq(codesOf(Q.checklist(withClient("tnb")).clientItems), ["NTSP", "NTSLP", "TNBPTW"]);
+        eq(codesOf(Q.checklist(withClient("tnb-grid")).clientItems), ["NTSP", "NTSLP", "TNBPTW", "GCQP"]);
+        eq(codesOf(Q.checklist(withClient("petronas-onshore")).clientItems), ["OGSP"]);
+        eq(codesOf(Q.checklist(withClient("expressway-llm")).clientItems), ["EOSP"]);
+        eq(codesOf(Q.checklist(withClient("sesb")).clientItems), ["SESB"], "SESB does not reuse the SESP code");
+        // JKR: only the CIDB card + SSS row from the source, with a read-the-contract note. No invented items.
+        var jkr = Q.checklist(withClient("jkr"));
+        eq(codesOf(jkr.clientItems), ["JKR"]);
+        ok(/contract/i.test(jkr.clientItems[0].check.en), "JKR says check the contract");
+        // None, Other, unknown
+        var none = Q.checklist(withClient(""));
+        eq([none.client, none.clientId, none.clientItems], [null, "", []]);
+        var other = Q.checklist(withClient("other"));
+        eq(other.clientItems, []);
+        ok(other.client.note && other.client.note.en, "Other has a note");
+        eq(Q.checklist(withClient("not-a-client")).client, null);
+      });
+
+      test("requirements: foreign-worker tick adds PLKS / FOMEMA and the foreign-worker CIDB card", function () {
+        var off = codesOf(Q.checklist(withClient("", false)).everyone);
+        var on = codesOf(Q.checklist(withClient("", true)).everyone);
+        ok(off.indexOf("FW") === -1 && off.indexOf("CIDBFW") === -1, "off: no foreign items");
+        ok(on.indexOf("FW") !== -1 && on.indexOf("CIDBFW") !== -1, "on: both foreign items");
+        eq(on.length, off.length + 2);
+        ok(off.indexOf("CIDB") !== -1 && off.indexOf("INDUCT") !== -1 && off.indexOf("SSS") !== -1, "law items always there");
+        eq(Q.checklist({ header: { foreignWorkers: "true" }, rows: [] }).everyone.length, off.length, "only a real true counts");
+        var fw = Q.everyone.filter(function (x) { return x.id === "FW"; })[0];
+        eq(fw.status.kind, "law", "FW is a LAW item");
+        // Conditional appointments are notes, not inputs
+        ["SHO", "OSHC", "SHC", "FIRSTAID"].forEach(function (id) {
+          var x = Q.everyone.filter(function (y) { return y.id === id; })[0];
+          ok(x && x.condition && x.condition.en, id + " has a condition note");
+        });
+      });
+
+      test("requirements: hazard rows -> task certificates, de-duplicated with row numbers", function () {
+        var a = withClient("");
+        ["work-at-height-roof", "fragile-roof", "crane-lifting", "", "slip-trip-walkway", "made-up-id", "work-at-height-roof"].forEach(function (id) {
+          var r = S.emptyRow(); r.sourceHazardId = id; a.rows.push(r);
+        });
+        var list = Q.checklist(a);
+        eq(codesOf(list.tasks.map(function (x) { return x.item; })), ["WAH", "HARNESS", "CRANE", "CRANE2", "LSUP", "SIG", "RIG"]);
+        eq(list.tasks[0].rows, [1, 2, 7], "WAH listed once with every row that needs it");
+        eq(list.tasks[2].rows, [3]);
+        eq(list.unlinkedRows, [4, 6], "blank and unknown rows add nothing and are reported");
+        ok(list.tasks[2].item.plantCf && /CF/.test(list.tasks[2].item.plantCf.en), "crane carries the machine CF note");
+        eq(Q.checklist({}).tasks, [], "empty assessment");
+        eq(Q.checklist(S.emptyAssessment()).unlinkedRows, []);
+      });
+
+      test("requirements: storage keeps client, foreign-workers flag and sourceHazardId; old data still loads", function () {
+        // Old save / JSON from before this feature: no client, no flag, no sourceHazardId.
+        var old = { schemaVersion: 1, id: "old-1", createdAt: "2026-01-01T00:00:00.000Z", updatedAt: "2026-01-01T00:00:00.000Z",
+          header: { title: "Old one", company: "X" }, rows: [{ id: "r1", activity: "Dig", likelihood: 3 }] };
+        var res = S.parseImport(JSON.stringify(old));
+        ok(res.ok, "old JSON imports: " + res.error);
+        eq(res.assessment.header.client, "");
+        eq(res.assessment.header.foreignWorkers, false);
+        eq(res.assessment.rows[0].sourceHazardId, "");
+        eq(res.assessment.rows[0].activity, "Dig");
+        eq(S.normalize(res.assessment).assessment, res.assessment, "idempotent with the new fields");
+        // New fields are checked like the existing ones
+        var bad = S.normalize({ schemaVersion: 1, header: { client: "<script>", foreignWorkers: "yes" }, rows: [{ sourceHazardId: "bad id!" }] }).assessment;
+        eq([bad.header.client, bad.header.foreignWorkers, bad.rows[0].sourceHazardId], ["", false, ""]);
+        var good = S.normalize({ schemaVersion: 1, header: { client: "tnb", foreignWorkers: true }, rows: [{ sourceHazardId: "crane-lifting" }] }).assessment;
+        eq([good.header.client, good.header.foreignWorkers, good.rows[0].sourceHazardId], ["tnb", true, "crane-lifting"]);
+        eq(S.normalize({ schemaVersion: 1, header: { client: "__proto__" } }).assessment.header.client, "");
+        // Defaults on a new assessment / row; duplicate keeps the link
+        eq([S.emptyAssessment().header.client, S.emptyAssessment().header.foreignWorkers, S.emptyRow().sourceHazardId], ["", false, ""]);
+        var r = S.emptyRow(); r.sourceHazardId = "formwork";
+        eq(S.duplicateRow(r).sourceHazardId, "formwork");
+        eq(S.rowHasContent(r), false, "the link alone is not row content");
+        // JSON round trip keeps them
+        var a = withClient("klia", true); a.rows.push(r);
+        eq(S.parseImport(X.buildJson(a)).assessment.header.client, "klia");
+      });
+
+      test("requirements: CSV and Excel header block show the client and foreign-worker answer", function () {
+        var a = withClient("air-selangor", true);
+        var csv = X.buildCsv(a, "en");
+        ok(csv.indexOf("\"Client / agency\",\"Air Selangor\"") !== -1, "client line");
+        ok(csv.indexOf("\"Foreign workers on site\",\"Yes\"") !== -1, "foreign workers line");
+        var ms = X.buildCsv(withClient("", false), "ms");
+        ok(ms.indexOf("\"Klien / agensi\",\"Tiada\"") !== -1 && ms.indexOf("\"Pekerja asing di tapak\",\"Tidak\"") !== -1, "BM none / no");
+      });
+    }
+
     // ---------- xlsx ----------
     if (deps.xlsx) {
       var XL = deps.xlsx;
@@ -475,6 +640,38 @@ var HirarcLogicTests = (function () {
         var empty = XL.buildSheetXml({ header: {}, rows: [] }, "en");
         ok(empty.indexOf("<sheetData>") !== -1, "empty assessment still builds");
       });
+
+      if (Q) {
+        test("xlsx: workbook has two sheets, the second lists site entry requirements on A4 landscape", function () {
+          var a = sample();
+          a.header.client = "air-selangor";
+          a.header.foreignWorkers = true;
+          a.rows[0].sourceHazardId = "confined-space-entry";
+          var p = {};
+          XL.parts(a, "ms").forEach(function (x) { p[x[0]] = x[1]; });
+          ok(p["xl/worksheets/sheet2.xml"], "sheet2 part");
+          eq((p["xl/workbook.xml"].match(/<sheet /g) || []).length, 2, "two sheets in workbook.xml");
+          ok(p["xl/workbook.xml"].indexOf('name="Keperluan Masuk Tapak" sheetId="2" r:id="rId2"') !== -1, "BM sheet name");
+          ok(p["xl/_rels/workbook.xml.rels"].indexOf('Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"') !== -1, "sheet2 rel");
+          ok(p["xl/_rels/workbook.xml.rels"].indexOf('Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles"') !== -1, "styles moved to rId3");
+          ok(p["[Content_Types].xml"].indexOf('PartName="/xl/worksheets/sheet2.xml"') !== -1, "sheet2 content type");
+          var en = XL.parts(a, "en").filter(function (x) { return x[0] === "xl/workbook.xml"; })[0][1];
+          ok(en.indexOf('name="Site Entry Requirements"') !== -1, "EN sheet name");
+          var xml = p["xl/worksheets/sheet2.xml"];
+          ok(xml.indexOf('orientation="landscape"') !== -1 && xml.indexOf('paperSize="9"') !== -1, "A4 landscape");
+          ["ANSP", "WiSP", "AESP", "PLKS", "UNDANG-UNDANG", "26/11/2026", "Panduan sahaja"].forEach(function (s) {
+            ok(xml.indexOf(s) !== -1, "sheet2 has " + s);
+          });
+          var refs = xml.match(/<mergeCell ref="[^"]+"/g) || [];
+          var uniq = {};
+          refs.forEach(function (r) { ok(!uniq[r], "duplicate merge " + r); uniq[r] = true; });
+          var bytes = XL.buildXlsx(a, "en");
+          ok(new TextDecoder().decode(bytes).indexOf("xl/worksheets/sheet2.xml") !== -1, "zip holds sheet2");
+          var empty = XL.buildEntryXml({ header: {}, rows: [] }, "en");
+          ok(empty.indexOf("<sheetData>") !== -1 && empty.indexOf("No client chosen") !== -1, "empty assessment builds sheet2");
+        });
+      }
+
     }
 
     var passed = results.filter(function (r) { return r.ok; }).length;

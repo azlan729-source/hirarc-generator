@@ -1,6 +1,6 @@
 /*
- * HIRARC Generator: DOM wiring. Depends on HIRARC_MATRIX, HIRARC_HAZARDS, HirarcI18n,
- * HirarcRisk, HirarcStorage, HirarcExport (loaded before this file).
+ * HIRARC Generator: DOM wiring. Depends on HIRARC_MATRIX, HIRARC_HAZARDS, HIRARC_REQUIREMENTS,
+ * HirarcI18n, HirarcRisk, HirarcStorage, HirarcExport, HirarcXlsx (loaded before this file).
  * All user / imported text is written with textContent or value only.
  */
 (function () {
@@ -11,7 +11,7 @@
   // In-app browsers (LinkedIn, Facebook, Instagram, TikTok, Android WebView...) usually block downloads and print.
   var IN_APP = /LinkedInApp|FBAN|FBAV|FB_IAB|Instagram|Line\/|Twitter|TikTok|musical_ly|BytedanceWebview|Snapchat|; wv\)/i
     .test((typeof navigator !== "undefined" && navigator.userAgent) || "");
-  var MATRIX = HIRARC_MATRIX, HAZARDS = HIRARC_HAZARDS;
+  var MATRIX = HIRARC_MATRIX, HAZARDS = HIRARC_HAZARDS, REQ = HIRARC_REQUIREMENTS;
   var t = function (key, vars) { return I18n.t(key, vars); };
 
   var AUTOSAVE_MS = 400;
@@ -41,7 +41,9 @@
     libCount: $("library-count"), libList: $("library-list"), libEmpty: $("library-empty"),
     dlgSaved: $("dlg-saved"), savedList: $("saved-list"), savedEmpty: $("saved-empty"),
     dlgConfirm: $("dlg-confirm"), confirmMsg: $("confirm-message"), confirmOk: $("btn-confirm-ok"),
-    confirmCancel: $("btn-confirm-cancel")
+    confirmCancel: $("btn-confirm-cancel"),
+    client: $("hdr-client"), foreign: $("hdr-foreignWorkers"),
+    entryBody: $("entry-body"), entryNote: $("entry-note"), entryRef: $("entry-print-ref")
   };
 
   // ------------------------------------------------------------------ state
@@ -146,7 +148,8 @@
   function assessmentHasContent(a) {
     if (!a) return false;
     var head = Store.HEADER_KEYS.some(function (k) { return String(a.header[k] || "").trim() !== ""; });
-    return head || a.rows.some(Store.rowHasContent);
+    var site = !!a.header.client || a.header.foreignWorkers === true;
+    return head || site || a.rows.some(Store.rowHasContent);
   }
 
   // Resolves true when it is fine to replace the open assessment: it saved, it is empty,
@@ -169,12 +172,57 @@
     setText(mirror(document, "header." + key), text);
   }
 
+  // Client dropdown: "None" first, then one optgroup per sector. Rebuilt on language change.
+  function buildClientOptions() {
+    var none = make("option", null, t("req.clientNone"));
+    none.value = "";
+    var groups = REQ.groups.map(function (g) {
+      var og = document.createElement("optgroup");
+      og.label = I18n.pick(g.label);
+      g.clients.forEach(function (id) {
+        var c = REQ.clientById(id);
+        if (!c) return;
+        var o = make("option", null, I18n.pick(c.name));
+        o.value = c.id;
+        og.appendChild(o);
+      });
+      return og;
+    });
+    el.client.replaceChildren.apply(el.client, [none].concat(groups));
+    el.client.value = current ? current.header.client || "" : "";
+  }
+
+  function syncSiteMirror() {
+    setText(mirror(document, "site.client"), Exp.clientName(current.header.client));
+    setText(mirror(document, "site.foreignWorkers"), current.header.foreignWorkers ? t("req.yes") : t("req.no"));
+  }
+
   function renderHeader() {
     Store.HEADER_KEYS.forEach(function (key) {
       var input = el.form.querySelector('[data-header="' + key + '"]');
       if (input) { input.value = current.header[key] || ""; input.removeAttribute("aria-invalid"); }
       syncHeaderMirror(key);
     });
+    el.client.value = current.header.client || "";
+    el.foreign.checked = current.header.foreignWorkers === true;
+    syncSiteMirror();
+  }
+
+  // Client dropdown and foreign-workers tick box: stored as an allowed id and a boolean.
+  function onSiteInput(target) {
+    var h = current.header;
+    if (target === el.client) {
+      var id = Store.cleanClient(target.value);
+      if (h.client === id) return;
+      h.client = id;
+    } else {
+      var on = !!target.checked;
+      if (h.foreignWorkers === on) return;
+      h.foreignWorkers = on;
+    }
+    syncSiteMirror();
+    renderEntry();
+    changed();
   }
 
   // Date inputs: a partly typed or out-of-range date is flagged (aria-invalid) and the last
@@ -189,6 +237,7 @@
   }
 
   function onHeaderInput(e) {
+    if (e.target === el.client || e.target === el.foreign) { onSiteInput(e.target); return; }
     var key = e.target.getAttribute("data-header");
     if (!key || Store.HEADER_KEYS.indexOf(key) === -1) return;
     var max = Store.LIMITS.headerText;
@@ -198,6 +247,7 @@
     if (current.header[key] === v) return;
     current.header[key] = v;
     syncHeaderMirror(key);
+    if (key === "title" || key === "refNo") renderEntryRef();
     changed();
   }
 
@@ -286,6 +336,7 @@
     }
     el.rowCount.textContent = String(current.rows.length);
     highlightMatrix();
+    renderEntry();
   }
 
   function renderRows() {
@@ -520,6 +571,113 @@
     el.matrixToggle.setAttribute("aria-expanded", open ? "true" : "false");
   }
 
+  // ------------------------------------------------------------------ site entry requirements
+  // One table per group. Status is always printed as words; kind only changes the frame style.
+  var ENTRY_COLS = ["req.colItem", "req.colWho", "req.colIssuedBy", "req.colValid", "req.colStatus", "req.colBasis"];
+
+  function entryLine(cls, label, text) {
+    var p = make("span", cls);
+    if (label) { p.appendChild(make("span", "entry-line-label", label)); p.appendChild(document.createTextNode(" ")); }
+    p.appendChild(document.createTextNode(text));
+    return p;
+  }
+
+  function entryCell(tr, colKey, nodes) {
+    var td = make("td");
+    td.setAttribute("data-label", t(colKey));
+    nodes.forEach(function (n) { if (n) td.appendChild(n); });
+    tr.appendChild(td);
+    return td;
+  }
+
+  function entryRow(it, rows) {
+    var pick = function (o) { return o ? I18n.pick(o) : ""; };
+    var tr = make("tr");
+    tr.setAttribute("data-kind", it.status.kind);
+    var name = [];
+    if (it.task) name.push(make("span", "entry-task", pick(it.task)));
+    name.push(make("span", "entry-name", pick(it.name)));
+    if (it.condition) name.push(make("span", "entry-cond", pick(it.condition)));
+    entryCell(tr, "req.colItem", name).className = "entry-c-item";
+    entryCell(tr, "req.colWho", [make("span", null, pick(it.who) || "–")]);
+    entryCell(tr, "req.colIssuedBy", [
+      make("span", null, pick(it.issuedBy) || "–"),
+      it.duration ? entryLine("entry-sub", t("req.course"), pick(it.duration)) : null
+    ]);
+    var valid = it.validFor ? pick(it.validFor) : (it.check ? t("req.notConfirmed") : "–");
+    entryCell(tr, "req.colValid", [make("span", it.validFor ? null : "entry-muted", valid)]);
+    var badge = make("span", "entry-status", pick(it.status.label));
+    badge.setAttribute("data-kind", it.status.kind);
+    entryCell(tr, "req.colStatus", [badge]);
+    entryCell(tr, "req.colBasis", [
+      it.basis ? make("span", "entry-basis", pick(it.basis)) : null,
+      it.check ? entryLine("entry-check", t("req.check"), pick(it.check)) : null,
+      it.plantCf ? entryLine("entry-cf", t("req.cf"), pick(it.plantCf)) : null
+    ]).className = "entry-c-basis";
+    if (rows) entryCell(tr, "req.colRows", [make("span", null, rows.join(", "))]).className = "entry-c-rows";
+    return tr;
+  }
+
+  function entryTable(items, withRows) {
+    var table = make("table", "entry-table");
+    var thead = make("thead"), htr = make("tr");
+    ENTRY_COLS.concat(withRows ? ["req.colRows"] : []).forEach(function (k) {
+      var th = make("th", null, t(k));
+      th.setAttribute("scope", "col");
+      htr.appendChild(th);
+    });
+    thead.appendChild(htr);
+    var tbody = make("tbody");
+    items.forEach(function (x) { tbody.appendChild(withRows ? entryRow(x.item, x.rows) : entryRow(x)); });
+    table.appendChild(thead);
+    table.appendChild(tbody);
+    return table;
+  }
+
+  function entryGroup(cls, heading, parts) {
+    var div = make("div", "entry-group " + cls);
+    div.appendChild(make("h3", "entry-sub-heading", heading));
+    parts.forEach(function (p) { if (p) div.appendChild(p); });
+    return div;
+  }
+
+  function renderEntryRef() {
+    var h = current.header;
+    var bits = ["HIRARC – " + ((h.title || "").trim() || t("common.untitled"))];
+    if ((h.refNo || "").trim()) bits.push(h.refNo.trim());
+    el.entryRef.textContent = bits.join(" / ");
+  }
+
+  function renderEntry() {
+    if (!current) return;
+    var list = REQ.checklist(current);
+    el.entryNote.textContent = t("req.note", { date: Exp.formatDate(list.checked) });
+    renderEntryRef();
+
+    var everyone = entryGroup("entry-group--everyone", t("req.everyoneHeading"), [
+      make("p", "entry-group-note", t("req.everyoneSub")),
+      entryTable(list.everyone, false)
+    ]);
+
+    var clientLabel = list.client ? I18n.pick(list.client.name) : t("req.clientNone");
+    var clientParts = [];
+    if (!list.client) clientParts.push(make("p", "entry-group-note", t("req.clientNoneText")));
+    if (list.client && list.client.note) clientParts.push(make("p", "entry-group-note entry-check", I18n.pick(list.client.note)));
+    if (list.clientItems.length) clientParts.push(entryTable(list.clientItems, false));
+    var client = entryGroup("entry-group--client", t("req.clientHeading", { client: clientLabel }), clientParts);
+
+    var taskParts = [make("p", "entry-group-note", t("req.linkNote"))];
+    if (list.unlinkedRows.length) {
+      var key = list.unlinkedRows.length === 1 ? "req.unlinkedOne" : "req.unlinked";
+      taskParts.push(make("p", "entry-group-note entry-check", t(key, { rows: list.unlinkedRows.join(", ") })));
+    }
+    if (list.tasks.length) taskParts.push(entryTable(list.tasks, true));
+    else taskParts.push(make("p", "entry-group-note entry-muted", t("req.tasksNone")));
+    var tasks = entryGroup("entry-group--tasks", t("req.tasksHeading"), taskParts);
+
+    el.entryBody.replaceChildren(everyone, client, tasks);
+  }
+
   // ------------------------------------------------------------------ dialogs
   var openers = new WeakMap();
 
@@ -636,6 +794,7 @@
     Store.CLASSES.forEach(function (k) { row.classification[k] = h.classification.indexOf(k) !== -1; });
     Store.HIERARCHY.forEach(function (k) { row.recommended[k] = p(h.recommended[k]); });
     row.remarks = p(h.legalRef); // the reference form uses Catatan for the legal basis
+    row.sourceHazardId = h.id;   // links the row to task certificates in the site entry panel
     return row;
   }
 
@@ -747,6 +906,7 @@
   // ------------------------------------------------------------------ export / import / print
   function refreshMirrors() {
     Store.HEADER_KEYS.forEach(syncHeaderMirror);
+    syncSiteMirror();
     current.rows.forEach(function (row) {
       var tr = rowEl(row.id);
       if (!tr) return;
@@ -844,6 +1004,9 @@
       if (idx !== -1) updateBadges(trs[j], current.rows[idx]);
     }
     renderMatrix();
+    buildClientOptions();
+    syncSiteMirror();
+    renderEntry();
     if (el.dlgLibrary.open) renderLibrary();
     if (el.dlgSaved.open) renderSaved();
     setStatus(statusState);
@@ -997,6 +1160,7 @@
     var lang = I18n.detect(I18n.loadStoredLang(), navigator.language);
     loadInitial();
     bind();
+    buildClientOptions();
     renderAll();
     setLanguage(lang, false); // applies i18n, renders matrix and badges
     setStatus(persisted ? "saved" : "idle");

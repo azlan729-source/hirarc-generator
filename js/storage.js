@@ -2,10 +2,15 @@
  * Assessment model: creation, validation/normalisation, and localStorage persistence.
  * normalize() is pure and idempotent: unknown fields are dropped, strings are coerced and
  * truncated, ratings are coerced to 1-5 or null. Used for loaded AND imported data.
+ * Fields added later (header.client, header.foreignWorkers, row.sourceHazardId) default when
+ * missing, so older saves and JSON files still load without a schema change.
  * Browser global: HirarcStorage. Node: module.exports.
  */
 var HirarcStorage = (function () {
   "use strict";
+
+  var nodeReq = (typeof require === "function") ? require : null;
+  var Req = (typeof HIRARC_REQUIREMENTS !== "undefined") ? HIRARC_REQUIREMENTS : nodeReq("./data/requirements.js");
 
   var SCHEMA_VERSION = 1;
   var KEYS = { assessments: "hirarc.assessments.v1", currentId: "hirarc.currentId",
@@ -22,6 +27,9 @@ var HirarcStorage = (function () {
   var HEADER_DATES = ["assessmentDate", "reviewDate", "approvedDate"];
   var HEADER_KEYS = ["company", "department", "location", "assessmentDate", "reviewDate", "preparedBy",
     "approvedName", "approvedPosition", "approvedDate", "refNo", "title"];
+  // Site entry: client / agency id (from HIRARC_REQUIREMENTS, "" = none) and a foreign-workers flag.
+  var HEADER_CLIENT = "client";
+  var HEADER_FLAGS = ["foreignWorkers"];
   var CLASSES = ["physical", "chemical", "biological", "ergonomic", "psychosocial"];
   var HIERARCHY = ["elimination", "substitution", "engineering", "administrative", "ppe"];
   var ROW_TEXT = ["activity", "hazard", "effect", "existingControls", "likelihoodJustification", "pic", "remarks"];
@@ -51,6 +59,9 @@ var HirarcStorage = (function () {
   }
 
   function isValidId(v) { return typeof v === "string" && ID_RE.test(v); }
+
+  // Known client / agency id, else "" (none).
+  function cleanClient(v) { return (Req && Req.isClientId(v)) ? v : ""; }
 
   // "YYYY-MM-DD" that is a real calendar date, else "".
   function cleanDate(v) {
@@ -92,7 +103,8 @@ var HirarcStorage = (function () {
   function emptyRow() {
     var row = { id: newId(), activity: "", hazard: "", classification: {}, effect: "", existingControls: "",
       likelihoodJustification: "", likelihood: null, severity: null, recommended: {},
-      residualLikelihood: null, residualSeverity: null, pic: "", dueDate: "", remarks: "" };
+      residualLikelihood: null, residualSeverity: null, pic: "", dueDate: "", remarks: "",
+      sourceHazardId: "" }; // library hazard the row was added from ("" = blank row); links task certificates
     CLASSES.forEach(function (k) { row.classification[k] = false; });
     HIERARCHY.forEach(function (k) { row.recommended[k] = ""; });
     return row;
@@ -102,6 +114,8 @@ var HirarcStorage = (function () {
     var ts = now || new Date().toISOString();
     var header = {};
     HEADER_KEYS.forEach(function (k) { header[k] = ""; });
+    header[HEADER_CLIENT] = "";
+    HEADER_FLAGS.forEach(function (k) { header[k] = false; });
     return { schemaVersion: SCHEMA_VERSION, id: newId(), createdAt: ts, updatedAt: ts, header: header, rows: [] };
   }
 
@@ -119,6 +133,7 @@ var HirarcStorage = (function () {
     var rec = isPlainObject(r.recommended) ? r.recommended : {};
     HIERARCHY.forEach(function (k) { row.recommended[k] = cleanText(rec[k], LIMITS.cellText); });
     row.dueDate = cleanDate(r.dueDate);
+    row.sourceHazardId = isValidId(r.sourceHazardId) ? r.sourceHazardId : "";
     return row;
   }
 
@@ -137,6 +152,8 @@ var HirarcStorage = (function () {
     var h = isPlainObject(src.header) ? src.header : {};
     HEADER_TEXT.forEach(function (k) { a.header[k] = cleanText(h[k], LIMITS.headerText); });
     HEADER_DATES.forEach(function (k) { a.header[k] = cleanDate(h[k]); });
+    a.header[HEADER_CLIENT] = cleanClient(h[HEADER_CLIENT]);
+    HEADER_FLAGS.forEach(function (k) { a.header[k] = cleanBool(h[k]); });
     var rows = Array.isArray(src.rows) ? src.rows : [];
     if (rows.length > LIMITS.rows) return { ok: false, error: "tooManyRows" };
     var used = Object.create(null);
@@ -332,6 +349,8 @@ var HirarcStorage = (function () {
     LIMITS: LIMITS,
     HEADER_KEYS: HEADER_KEYS,
     HEADER_DATES: HEADER_DATES,
+    HEADER_CLIENT: HEADER_CLIENT,
+    HEADER_FLAGS: HEADER_FLAGS,
     CLASSES: CLASSES,
     HIERARCHY: HIERARCHY,
     ROW_TEXT: ROW_TEXT,
@@ -341,6 +360,7 @@ var HirarcStorage = (function () {
     cleanDate: cleanDate,
     cleanText: cleanText,
     cleanRating: cleanRating,
+    cleanClient: cleanClient,
     emptyRow: emptyRow,
     emptyAssessment: emptyAssessment,
     normalize: normalize,

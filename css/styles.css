@@ -308,7 +308,8 @@ abbr[title] { text-decoration: none; cursor: help; }
   grid-template-columns: minmax(0, 2.3fr) minmax(0, 1.3fr) minmax(150px, .62fr);
   grid-template-areas:
     "info  appr  ref"
-    "title title title";
+    "title title title"
+    "site  site  site";
   gap: 1px;
   background: var(--rule);          /* gap colour = inner rules */
   border: 2px solid var(--frame);
@@ -319,6 +320,7 @@ abbr[title] { text-decoration: none; cursor: help; }
 .hdr-approval { grid-area: appr; }
 .hdr-ref      { grid-area: ref; }
 .hdr-titlebar { grid-area: title; }
+.hdr-site     { grid-area: site; }
 
 .hdr-info,
 .hdr-approval {
@@ -453,6 +455,137 @@ abbr[title] { text-decoration: none; cursor: help; }
 .hdr-titlebar input::placeholder { color: var(--bar-ink-2); font-weight: 400; }
 .hdr-titlebar:focus-within { box-shadow: inset 0 -3px 0 var(--signal); }
 .hdr-titlebar:has(input:focus-visible) { outline: 3px solid var(--signal); outline-offset: -3px; }
+
+/* Site entry row: client / agency dropdown and foreign-workers tick box */
+.hdr-site {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px;
+  background: var(--rule);
+}
+.hdr-site-client {
+  flex: 2 1 460px;
+  display: grid;
+  grid-template-columns: 196px minmax(0, 1fr);
+  background: var(--paper);
+}
+.hdr select {
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  font-size: 15px;
+  color: var(--ink);
+  cursor: pointer;
+}
+.hdr select:focus { outline: none; }
+.hdr-value:has(select:focus-visible) { outline: 3px solid var(--focus); outline-offset: -3px; }
+.hdr-site-fw {
+  flex: 1 1 300px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  background: var(--paper);
+  cursor: pointer;
+}
+.hdr .hdr-site-fw input {
+  flex: none;
+  width: 20px; height: 20px;
+  min-height: 0;
+  margin: 0;
+  accent-color: var(--action);
+  cursor: pointer;
+}
+.hdr-site-fw:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: -3px; }
+.hdr-site-fw-text { display: flex; flex-direction: column; min-width: 0; }
+.hdr-site-fw-label { font-size: 14px; font-weight: 600; }
+.hdr-site-hint { font-size: 12.5px; color: var(--ink-3); line-height: 1.3; }
+
+/* ----------------------------- Site entry requirements panel ------------- */
+.entry-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 1400px;
+  padding: 14px 16px 18px;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+}
+.entry-print-ref { display: none; }
+.entry-intro { font-size: 14px; color: var(--ink-2); max-width: 95ch; }
+.entry-note {
+  max-width: 110ch;
+  padding: 6px 10px;
+  border-left: 4px solid var(--signal);
+  background: #fdf6dc;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.entry-status-note { font-size: 13px; color: var(--ink-2); }
+.entry-body { display: flex; flex-direction: column; gap: 16px; margin-top: 6px; }
+.entry-sub-heading { font-size: 14.5px; font-weight: 700; margin-bottom: 4px; }
+.entry-group-note { font-size: 13px; color: var(--ink-2); max-width: 110ch; margin-bottom: 6px; }
+.entry-group-note.entry-check { color: var(--ink); border-left: 3px solid var(--signal); padding-left: 8px; }
+
+/* Generated: <table class="entry-table"> with td[data-label] (labels show on phone cards) */
+.entry-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.entry-table th {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  background: var(--band);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: left;
+  vertical-align: bottom;
+}
+.entry-table td {
+  padding: 6px 8px;
+  border: 1px solid var(--rule);
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.entry-table th:nth-child(1) { width: 25%; }
+.entry-table th:nth-child(2) { width: 13%; }
+.entry-table th:nth-child(3) { width: 14%; }
+.entry-table th:nth-child(4) { width: 12%; }
+.entry-table th:nth-child(5) { width: 11%; }
+.entry-table th:nth-child(7) { width: 6%; }
+.entry-task { display: block; font-weight: 700; }
+.entry-name { display: block; }
+.entry-c-item > .entry-name:first-child { font-weight: 600; }
+.entry-cond { display: block; margin-top: 2px; font-style: italic; color: var(--ink-2); }
+.entry-basis, .entry-sub, .entry-check, .entry-cf { display: block; }
+.entry-sub, .entry-check, .entry-cf { margin-top: 3px; font-size: 12.5px; }
+.entry-line-label { font-weight: 700; }
+.entry-muted { color: var(--ink-3); font-style: italic; }
+.entry-c-rows { font-variant-numeric: tabular-nums; }
+
+/* Status is always a word; the frame style is only a second cue (works in black and white) */
+.entry-status {
+  display: inline-block;
+  padding: 1px 6px;
+  border: 1.5px solid var(--ink);
+  border-radius: 2px;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: .02em;
+}
+.entry-status[data-kind="law"] { background: var(--ink); color: #fff; }
+.entry-status[data-kind="guideline"] { border-style: dashed; }
+.entry-status[data-kind="client"] { border-color: var(--rule-strong); font-weight: 600; }
+.entry-status[data-kind="upcoming"],
+.entry-status[data-kind="unsettled"] { border-style: dotted; font-style: italic; }
 
 /* ----------------------------- Matrix panel ----------------------------- */
 .matrix-panel {
@@ -1113,7 +1246,8 @@ abbr[title] { text-decoration: none; cursor: help; }
     grid-template-areas:
       "info  info"
       "appr  ref"
-      "title title";
+      "title title"
+      "site  site";
   }
   .matrix-layout { grid-template-columns: 1fr; }
   .matrix-desc-layout { grid-template-columns: 1fr 1fr; }
@@ -1142,7 +1276,7 @@ abbr[title] { text-decoration: none; cursor: help; }
   /* Header: one column, labels above inputs */
   .hdr {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "info" "appr" "ref" "title";
+    grid-template-areas: "info" "appr" "ref" "title" "site";
   }
   .hdr-info, .hdr-approval { grid-template-rows: none; }
   .hdr-row,
@@ -1177,6 +1311,33 @@ abbr[title] { text-decoration: none; cursor: help; }
 
   .hdr-titlebar { flex-wrap: wrap; gap: 0 8px; padding: 6px 12px; }
   .hdr-titlebar input { flex: 1 1 180px; }
+
+  .hdr-site { flex-direction: column; }
+  .hdr-site-client { flex: none; grid-template-columns: minmax(0, 1fr); }
+  .hdr select { font-size: 16px; min-height: 44px; }
+  .hdr-site-fw { flex: none; min-height: 52px; padding: 8px 12px; }
+
+  /* Site entry tables become cards */
+  .entry-panel { padding: 12px; }
+  .entry-table, .entry-table tbody, .entry-table tr, .entry-table td { display: block; width: 100%; }
+  .entry-table thead { display: none; }
+  .entry-table tr {
+    margin-bottom: 8px;
+    padding: 6px 10px;
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius);
+    background: var(--paper);
+  }
+  .entry-table td { padding: 4px 0; border: 0; }
+  .entry-table td::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-2);
+  }
+  .entry-table td.entry-c-item::before { content: none; }
+  .entry-table td.entry-c-item { padding-bottom: 6px; border-bottom: 1px solid var(--rule); }
 
   .matrix-body { padding: 4px 12px 16px; }
   .matrix-grid { overflow-x: auto; }
@@ -1454,6 +1615,7 @@ abbr[title] { text-decoration: none; cursor: help; }
   .titleblock { order: 2; }
   .sheet { order: 3; margin-top: 2mm; }
   .footer { order: 4; }
+  .entry-panel { order: 5; }
   .matrix-panel { order: 9; }
 
   /* ---- Header: same arrangement as the reference form ---- */
@@ -1461,7 +1623,8 @@ abbr[title] { text-decoration: none; cursor: help; }
     grid-template-columns: minmax(0, 2.25fr) minmax(0, 1.3fr) minmax(0, .6fr);
     grid-template-areas:
       "info  appr  ref"
-      "title title title";
+      "title title title"
+      "site  site  site";
     max-width: none;
     border-width: 1pt;
     background: #8a8a8a;
@@ -1504,6 +1667,46 @@ abbr[title] { text-decoration: none; cursor: help; }
   }
   .hdr-title-prefix { font-size: 9.5pt; color: #fff; letter-spacing: .02em; }
   .hdr-titlebar .print-value { font-size: 9.5pt; font-weight: 800; color: #fff; }
+
+  .hdr select, .hdr-site-hint { display: none !important; }
+  .hdr .hdr-site-fw input { display: none; }
+  .hdr-site, .hdr-site-client, .hdr-site-fw { background: #8a8a8a; }
+  .hdr-site-client { grid-template-columns: 44mm minmax(0, 1fr); }
+  .hdr-site-fw { gap: 2mm; padding: .6mm 1.6mm; background: #fff !important; outline: 0 !important; }
+  .hdr-site-fw-label { font-size: 6.8pt; font-weight: 700; }
+
+  /* ---- Site entry requirements: own page(s) after the worksheet ---- */
+  .entry-panel {
+    break-before: page;
+    gap: 1.2mm;
+    max-width: none;
+    padding: 0;
+    border: 0;
+    background: #fff;
+  }
+  .entry-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4mm;
+    padding-bottom: 1mm;
+    border-bottom: 1pt solid #000;
+  }
+  .entry-head .section-heading { font-size: 10pt; }
+  .entry-print-ref { display: block; font-size: 8pt; font-weight: 700; }
+  .entry-intro, .entry-status-note, .entry-group-note { font-size: 7.3pt; color: #222; margin-bottom: .6mm; }
+  .entry-note { font-size: 7.5pt; padding: .5mm 2mm; background: none !important; border-left: 2pt solid #000; }
+  .entry-group-note.entry-check { border-left: 1.5pt solid #000; padding-left: 1.5mm; }
+  .entry-body { gap: 3mm; margin-top: 1mm; }
+  .entry-sub-heading { font-size: 8.5pt; margin-bottom: .8mm; break-after: avoid; }
+  .entry-table { font-size: 6.8pt; line-height: 1.25; }
+  .entry-table thead { display: table-header-group; }
+  .entry-table th { padding: .7mm 1mm; border: .6pt solid #000; background: var(--band) !important; font-size: 6.6pt; }
+  .entry-table td { padding: .7mm 1mm; border: .5pt solid #8a8a8a; }
+  .entry-table tr { break-inside: avoid; page-break-inside: avoid; }
+  .entry-sub, .entry-check, .entry-cf { font-size: 6.4pt; margin-top: .4mm; }
+  .entry-status { padding: .1mm .8mm; border-width: .8pt; font-size: 5.8pt; }
+  .entry-status[data-kind="law"] { background: #000 !important; color: #fff; }
 
   /* ---- Worksheet table ---- */
   .sheet { display: block; }
